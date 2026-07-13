@@ -2,7 +2,7 @@
 
 ## Overview
 
-CDGReport is a secure web application developed with **Spring Boot** as part of a final-year engineering internship project (PFA).
+CDGReport is a secure web application developed with **Spring Boot** as part of an engineering internship project (PFA).
 
 The objective of the project is to modernize an existing reporting system by providing a secure platform where employees can request reports and the IT department (DSI) can manage, generate, and deliver them.
 
