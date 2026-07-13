@@ -277,7 +277,6 @@ from IntelliJ IDEA.
 
 ## Author
 
-Developed as a Final Year Engineering Internship Project (PFA).
 
 **Student:** Salma Bouka
 
