@@ -1,0 +1,10 @@
+com\example\cdgreport\CDGReportApplication.class
+com\example\cdgreport\controller\LoginController.class
+com\example\cdgreport\config\SecurityConfig.class
+com\example\cdgreport\repository\AppUserRepository.class
+com\example\cdgreport\controller\DashboardController.class
+com\example\cdgreport\controller\ProfileController.class
+com\example\cdgreport\service\AppUserService.class
+com\example\cdgreport\config\ActiveDirectoryConfig.class
+com\example\cdgreport\controller\AuthenticationController.class
+com\example\cdgreport\entity\AppUser.class

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Mon profil</title>
+</head>
+
+<body>
+
+<h1>Mon profil</h1>
+
+<p>
+    Nom :
+    <span th:text="${user.nom}"></span>
+</p>
+
+<p>
+    Prénom :
+    <span th:text="${user.prenom}"></span>
+</p>
+
+<p>
+    Username AD :
+    <span th:text="${user.usernameAd}"></span>
+</p>
+
+<p>
+    Email :
+    <span th:text="${user.email}"></span>
+</p>
+
+<p>
+    Type utilisateur :
+    <span th:text="${user.typeUtilisateur}"></span>
+</p>
+
+<p>
+    Service :
+    <span th:text="${user.idService}"></span>
+</p>
+
+<p>
+    Groupes Active Directory :
+    <span th:text="${authorities}"></span>
+</p>
+
+<a th:href="@{/logout}">Se déconnecter</a>
+
+</body>
+</html>

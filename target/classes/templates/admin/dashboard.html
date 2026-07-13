@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="fr"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Tableau de bord DSI</title>
+
+    <link rel="stylesheet"
+          th:href="@{/css/dashboard.css}">
+</head>
+
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="dashboard-container">
+
+    <section class="welcome-section admin-welcome">
+
+        <div>
+            <p class="welcome-label">
+                Espace DSI
+            </p>
+
+            <h1>
+                Bonjour
+                <span th:text="${user.prenom}">
+                    Prénom
+                </span>
+                <span th:text="${user.nom}">
+                    Nom
+                </span>
+            </h1>
+
+            <p>
+                Gérez les demandes et les rapports
+                de l'application.
+            </p>
+        </div>
+
+        <div class="user-badge admin-badge">
+            DSI
+        </div>
+
+    </section>
+
+    <section class="information-card">
+
+        <h2>Informations du compte</h2>
+
+        <div class="information-grid">
+
+            <div class="information-item">
+
+                <span class="information-label">
+                    Nom d'utilisateur
+                </span>
+
+                <strong th:text="${user.usernameAd}">
+                    test.admin
+                </strong>
+
+            </div>
+
+            <div class="information-item">
+
+                <span class="information-label">
+                    Email
+                </span>
+
+                <strong th:text="${user.email}">
+                    test.admin@mycompany.local
+                </strong>
+
+            </div>
+
+            <div class="information-item">
+
+                <span class="information-label">
+                    Type
+                </span>
+
+                <strong th:text="${user.typeUtilisateur}">
+                    DSI
+                </strong>
+
+            </div>
+
+            <div class="information-item">
+
+                <span class="information-label">
+                    Groupes Active Directory
+                </span>
+
+                <strong th:text="${authorities}">
+                    APP_ADMINS
+                </strong>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="dashboard-cards">
+
+        <article class="dashboard-card">
+
+            <div class="card-icon">
+                !
+            </div>
+
+            <h2>Demandes en attente</h2>
+
+            <p>
+                Consulter les nouvelles demandes
+                envoyées par les employés.
+            </p>
+
+            <a href="#"
+               class="card-link">
+                Voir les demandes
+            </a>
+
+        </article>
+
+        <article class="dashboard-card">
+
+            <div class="card-icon">
+                ✓
+            </div>
+
+            <h2>Demandes prises en charge</h2>
+
+            <p>
+                Suivre les demandes actuellement
+                traitées par la DSI.
+            </p>
+
+            <a href="#"
+               class="card-link">
+                Suivre le traitement
+            </a>
+
+        </article>
+
+        <article class="dashboard-card">
+
+            <div class="card-icon">
+                SQL
+            </div>
+
+            <h2>Gestion des rapports</h2>
+
+            <p>
+                Créer et administrer les rapports
+                associés aux demandes.
+            </p>
+
+            <a href="#"
+               class="card-link">
+                Gérer les rapports
+            </a>
+
+        </article>
+
+        <article class="dashboard-card">
+
+            <div class="card-icon">
+                ↻
+            </div>
+
+            <h2>Historique</h2>
+
+            <p>
+                Consulter l'historique des exécutions
+                et des actions.
+            </p>
+
+            <a href="#"
+               class="card-link">
+                Consulter l'historique
+            </a>
+
+        </article>
+
+    </section>
+
+</main>
+
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="fr"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Tableau de bord Employé</title>
+
+    <link rel="stylesheet"
+          th:href="@{/css/dashboard.css}">
+</head>
+
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="dashboard-container">
+
+    <section class="welcome-section">
+
+        <div>
+            <p class="welcome-label">
+                Espace Employé
+            </p>
+
+            <h1>
+                Bonjour
+                <span th:text="${user.prenom}">
+                    Prénom
+                </span>
+                <span th:text="${user.nom}">
+                    Nom
+                </span>
+            </h1>
+
+            <p>
+                Bienvenue dans votre espace de gestion
+                des demandes de rapports.
+            </p>
+        </div>
+
+        <div class="user-badge">
+            Employé
+        </div>
+
+    </section>
+
+    <section class="information-card">
+
+        <h2>Mes informations</h2>
+
+        <div class="information-grid">
+
+            <div class="information-item">
+                <span class="information-label">
+                    Nom d'utilisateur
+                </span>
+
+                <strong th:text="${user.usernameAd}">
+                    test.user
+                </strong>
+            </div>
+
+            <div class="information-item">
+                <span class="information-label">
+                    Email
+                </span>
+
+                <strong th:text="${user.email}">
+                    test.user@mycompany.local
+                </strong>
+            </div>
+
+            <div class="information-item">
+                <span class="information-label">
+                    Type
+                </span>
+
+                <strong th:text="${user.typeUtilisateur}">
+                    employé
+                </strong>
+            </div>
+
+            <div class="information-item">
+                <span class="information-label">
+                    Service
+                </span>
+
+                <strong th:text="${user.idService}">
+                    19
+                </strong>
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="dashboard-cards">
+
+        <article class="dashboard-card">
+
+            <div class="card-icon">
+                +
+            </div>
+
+            <h2>Nouvelle demande</h2>
+
+            <p>
+                Soumettre une nouvelle demande de rapport
+                à la DSI.
+            </p>
+
+            <a href="#"
+               class="card-link">
+                Créer une demande
+            </a>
+
+        </article>
+
+        <article class="dashboard-card">
+
+            <div class="card-icon">
+                ≡
+            </div>
+
+            <h2>Mes demandes</h2>
+
+            <p>
+                Consulter l'état de toutes vos demandes
+                de rapports.
+            </p>
+
+            <a href="#"
+               class="card-link">
+                Consulter mes demandes
+            </a>
+
+        </article>
+
+        <article class="dashboard-card">
+
+            <div class="card-icon">
+                ↓
+            </div>
+
+            <h2>Mes rapports</h2>
+
+            <p>
+                Consulter les rapports créés en réponse
+                à vos demandes.
+            </p>
+
+            <a href="#"
+               class="card-link">
+                Voir mes rapports
+            </a>
+
+        </article>
+
+    </section>
+
+</main>
+
+</body>
+</html>

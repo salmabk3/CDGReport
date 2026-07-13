@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Accès refusé</title>
+
+    <link rel="stylesheet"
+          th:href="@{/css/dashboard.css}">
+</head>
+
+<body>
+
+<main class="dashboard-container">
+
+    <section class="information-card">
+
+        <h1>Accès refusé</h1>
+
+        <p style="margin: 20px 0;">
+            Vous ne disposez pas des autorisations
+            nécessaires pour accéder à cette page.
+        </p>
+
+        <a th:href="@{/dashboard}"
+           class="card-link">
+            Retourner au tableau de bord
+        </a>
+
+    </section>
+
+</main>
+
+</body>
+</html>
