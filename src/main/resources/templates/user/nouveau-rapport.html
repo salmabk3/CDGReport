@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="fr"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Nouvelle demande - CDGReport</title>
+
+    <link rel="stylesheet"
+          th:href="@{/css/dashboard.css}">
+</head>
+
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="application-layout">
+
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+
+    <main class="main-content">
+
+        <header class="page-header">
+
+            <div>
+
+                <p class="page-label">
+                    Demandes de rapport
+                </p>
+
+                <h1>Nouvelle demande</h1>
+
+                <p>
+                    Décrivez votre besoin et choisissez
+                    où classer le futur rapport.
+                </p>
+
+            </div>
+
+            <a th:href="@{/user/rapports}"
+               class="button-secondary">
+                Retour aux demandes
+            </a>
+
+        </header>
+
+        <div th:if="${errorMessage}"
+             class="alert alert-error"
+             th:text="${errorMessage}">
+        </div>
+
+        <form th:action="@{/user/rapports}"
+              method="post"
+              class="rapport-form">
+
+            <div class="form-group">
+
+                <label for="titre">
+                    Titre du rapport
+                </label>
+
+                <input type="text"
+                       id="titre"
+                       name="titre"
+                       th:value="${titre}"
+                       maxlength="200"
+                       required
+                       placeholder="Exemple : Rapport mensuel des absences">
+
+                <small class="form-help">
+                    Choisissez un titre court et compréhensible.
+                </small>
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="descriptionBesoin">
+                    Description du besoin
+                </label>
+
+                <textarea id="descriptionBesoin"
+                          name="descriptionBesoin"
+                          rows="8"
+                          required
+                          placeholder="Décrivez les données attendues, les filtres et l'objectif du rapport..."
+                          th:text="${descriptionBesoin}"></textarea>
+
+                <small class="form-help">
+                    Plus votre description est précise,
+                    plus la DSI pourra traiter rapidement la demande.
+                </small>
+
+            </div>
+
+            <div class="form-section">
+
+                <div class="form-section-header">
+
+                    <h2>Classement du rapport</h2>
+
+                    <p>
+                        Le rapport apparaîtra dans ce menu
+                        et ce sous-menu dans votre sidebar.
+                    </p>
+
+                </div>
+
+                <div class="choice-cards">
+
+                    <label class="choice-card">
+
+                        <input type="radio"
+                               name="modeMenu"
+                               value="EXISTANT"
+                               id="modeExistant"
+                               th:checked="${modeMenu == 'EXISTANT'}"
+                               th:disabled="${menus == null
+                                            or #lists.isEmpty(menus)}">
+
+                        <span>
+                            <strong>Menu existant</strong>
+
+                            <small>
+                                Classer le rapport dans l’un
+                                de vos menus actuels.
+                            </small>
+                        </span>
+
+                    </label>
+
+                    <label class="choice-card">
+
+                        <input type="radio"
+                               name="modeMenu"
+                               value="NOUVEAU"
+                               id="modeNouveau"
+                               th:checked="${modeMenu == 'NOUVEAU'}">
+
+                        <span>
+                            <strong>Nouveau menu</strong>
+
+                            <small>
+                                Créer un nouveau menu personnel.
+                            </small>
+                        </span>
+
+                    </label>
+
+                </div>
+
+                <div id="menuExistantSection"
+                     class="form-group">
+
+                    <label for="idMenu">
+                        Menu existant
+                    </label>
+
+                    <select id="idMenu"
+                            name="idMenu">
+
+                        <option value="">
+                            Sélectionnez un menu
+                        </option>
+
+                        <option th:each="menu : ${menus}"
+                                th:value="${menu.idMenu}"
+                                th:text="${menu.libelleMenu}"
+                                th:selected="${idMenu != null
+                                    and idMenu == menu.idMenu}">
+                            Nom du menu
+                        </option>
+
+                    </select>
+
+                    <small th:if="${menus == null
+                                  or #lists.isEmpty(menus)}"
+                           class="form-help">
+
+                        Vous ne possédez encore aucun menu.
+                        Choisissez « Nouveau menu ».
+
+                    </small>
+
+                </div>
+
+                <div id="nouveauMenuSection"
+                     class="form-group">
+
+                    <label for="nouveauLibelleMenu">
+                        Nom du nouveau menu
+                    </label>
+
+                    <input type="text"
+                           id="nouveauLibelleMenu"
+                           name="nouveauLibelleMenu"
+                           th:value="${nouveauLibelleMenu}"
+                           maxlength="150"
+                           placeholder="Exemple : Ressources humaines">
+
+                    <small class="form-help">
+                        Ce menu sera visible uniquement
+                        dans votre espace personnel.
+                    </small>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="libelleSousMenu">
+                        Nom du sous-menu
+                    </label>
+
+                    <input type="text"
+                           id="libelleSousMenu"
+                           name="libelleSousMenu"
+                           th:value="${libelleSousMenu}"
+                           maxlength="150"
+                           required
+                           placeholder="Exemple : Absences mensuelles">
+
+                    <small class="form-help">
+                        Ce sous-menu ouvrira directement
+                        le rapport demandé.
+                    </small>
+
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+
+                <a th:href="@{/user/rapports}"
+                   class="button-secondary">
+                    Annuler
+                </a>
+
+                <button type="submit"
+                        class="button-primary">
+                    Envoyer et classer la demande
+                </button>
+
+            </div>
+
+        </form>
+
+    </main>
+
+</div>
+
+<script th:src="@{/js/dashboard.js}"></script>
+
+<script>
+    document.addEventListener(
+        "DOMContentLoaded",
+        function () {
+
+            const modeExistant =
+                document.getElementById("modeExistant");
+
+            const modeNouveau =
+                document.getElementById("modeNouveau");
+
+            const sectionExistante =
+                document.getElementById(
+                    "menuExistantSection"
+                );
+
+            const sectionNouvelle =
+                document.getElementById(
+                    "nouveauMenuSection"
+                );
+
+            const selectMenu =
+                document.getElementById("idMenu");
+
+            const inputNouveauMenu =
+                document.getElementById(
+                    "nouveauLibelleMenu"
+                );
+
+            function actualiserAffichage() {
+
+                const utiliserExistant =
+                    modeExistant
+                    && modeExistant.checked
+                    && !modeExistant.disabled;
+
+                sectionExistante.style.display =
+                    utiliserExistant
+                        ? "block"
+                        : "none";
+
+                sectionNouvelle.style.display =
+                    utiliserExistant
+                        ? "none"
+                        : "block";
+
+                if (selectMenu) {
+                    selectMenu.required =
+                        utiliserExistant;
+                }
+
+                if (inputNouveauMenu) {
+                    inputNouveauMenu.required =
+                        !utiliserExistant;
+                }
+            }
+
+            if (modeExistant) {
+                modeExistant.addEventListener(
+                    "change",
+                    actualiserAffichage
+                );
+            }
+
+            if (modeNouveau) {
+                modeNouveau.addEventListener(
+                    "change",
+                    actualiserAffichage
+                );
+            }
+
+            actualiserAffichage();
+        }
+    );
+</script>
+
+</body>
+</html>

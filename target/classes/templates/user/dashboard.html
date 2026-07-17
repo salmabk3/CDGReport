@@ -8,7 +8,7 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title>Tableau de bord Employé</title>
+    <title>Tableau de bord Employé - CDGReport</title>
 
     <link rel="stylesheet"
           th:href="@{/css/dashboard.css}">
@@ -18,152 +18,186 @@
 
 <div th:replace="~{fragments/navbar :: navbar}"></div>
 
-<main class="dashboard-container">
+<div class="application-layout">
 
-    <section class="welcome-section">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
 
-        <div>
-            <p class="welcome-label">
-                Espace Employé
-            </p>
+    <main class="main-content">
 
-            <h1>
-                Bonjour
-                <span th:text="${user.prenom}">
-                    Prénom
-                </span>
-                <span th:text="${user.nom}">
-                    Nom
-                </span>
-            </h1>
+        <section class="welcome-section">
 
-            <p>
-                Bienvenue dans votre espace de gestion
-                des demandes de rapports.
-            </p>
-        </div>
+            <div>
 
-        <div class="user-badge">
-            Employé
-        </div>
+                <p class="welcome-label">
+                    Espace Employé
+                </p>
 
-    </section>
+                <h1>
+                    Bonjour
+                    <span th:text="${user.prenom}">
+                        Prénom
+                    </span>
 
-    <section class="information-card">
+                    <span th:text="${user.nom}">
+                        Nom
+                    </span>
+                </h1>
 
-        <h2>Mes informations</h2>
+                <p>
+                    Créez vos demandes, suivez leur traitement et
+                    consultez les rapports préparés par la DSI.
+                </p>
 
-        <div class="information-grid">
-
-            <div class="information-item">
-                <span class="information-label">
-                    Nom d'utilisateur
-                </span>
-
-                <strong th:text="${user.usernameAd}">
-                    test.user
-                </strong>
             </div>
 
-            <div class="information-item">
-                <span class="information-label">
-                    Email
-                </span>
-
-                <strong th:text="${user.email}">
-                    test.user@mycompany.local
-                </strong>
+            <div class="user-badge">
+                Employé
             </div>
 
-            <div class="information-item">
-                <span class="information-label">
-                    Type
-                </span>
+        </section>
 
-                <strong th:text="${user.typeUtilisateur}">
-                    employé
-                </strong>
+        <section class="information-card">
+
+            <div class="section-heading">
+
+                <div>
+                    <h2>Mes informations</h2>
+
+                    <p>
+                        Informations de votre profil professionnel.
+                    </p>
+                </div>
+
+                <a th:href="@{/profile}"
+                   class="secondary-link">
+                    Voir mon profil
+                </a>
+
             </div>
 
-            <div class="information-item">
-                <span class="information-label">
-                    Service
-                </span>
+            <div class="information-grid">
 
-                <strong th:text="${user.idService}">
-                    19
-                </strong>
+                <div class="information-item">
+
+                    <span class="information-label">
+                        Nom d'utilisateur
+                    </span>
+
+                    <strong th:text="${user.usernameAd}">
+                        test.user
+                    </strong>
+
+                </div>
+
+                <div class="information-item">
+
+                    <span class="information-label">
+                        Email
+                    </span>
+
+                    <strong th:text="${user.email}">
+                        test.user@mycompany.local
+                    </strong>
+
+                </div>
+
+                <div class="information-item">
+
+                    <span class="information-label">
+                        Type
+                    </span>
+
+                    <strong th:text="${user.typeUtilisateur}">
+                        EMPLOYE
+                    </strong>
+
+                </div>
+
+                <div class="information-item">
+
+                    <span class="information-label">
+                        Service
+                    </span>
+
+                    <strong th:text="${user.idService}">
+                        19
+                    </strong>
+
+                </div>
+
             </div>
 
-        </div>
+        </section>
 
-    </section>
+        <section class="dashboard-cards">
 
-    <section class="dashboard-cards">
+            <article class="dashboard-card">
 
-        <article class="dashboard-card">
+                <div class="card-icon">
+                    +
+                </div>
 
-            <div class="card-icon">
-                +
-            </div>
+                <h2>Nouvelle demande</h2>
 
-            <h2>Nouvelle demande</h2>
+                <p>
+                    Décrivez votre besoin et envoyez une nouvelle
+                    demande de rapport à la DSI.
+                </p>
 
-            <p>
-                Soumettre une nouvelle demande de rapport
-                à la DSI.
-            </p>
+                <a th:href="@{/user/rapports/nouveau}"
+                   class="card-link">
+                    Créer une demande
+                </a>
 
-            <a href="#"
-               class="card-link">
-                Créer une demande
-            </a>
+            </article>
 
-        </article>
+            <article class="dashboard-card">
 
-        <article class="dashboard-card">
+                <div class="card-icon">
+                    ≡
+                </div>
 
-            <div class="card-icon">
-                ≡
-            </div>
+                <h2>Mes demandes</h2>
 
-            <h2>Mes demandes</h2>
+                <p>
+                    Consultez le statut de vos demandes et suivez
+                    leur progression.
+                </p>
 
-            <p>
-                Consulter l'état de toutes vos demandes
-                de rapports.
-            </p>
+                <a th:href="@{/user/rapports}"
+                   class="card-link">
+                    Consulter mes demandes
+                </a>
 
-            <a href="#"
-               class="card-link">
-                Consulter mes demandes
-            </a>
+            </article>
 
-        </article>
+            <article class="dashboard-card">
 
-        <article class="dashboard-card">
+                <div class="card-icon">
+                    ▤
+                </div>
 
-            <div class="card-icon">
-                ↓
-            </div>
+                <h2>Mes rapports</h2>
 
-            <h2>Mes rapports</h2>
+                <p>
+                    Utilisez les menus personnels à gauche pour
+                    ouvrir directement vos rapports.
+                </p>
 
-            <p>
-                Consulter les rapports créés en réponse
-                à vos demandes.
-            </p>
+                <a th:href="@{/user/rapports}"
+                   class="card-link">
+                    Voir mes rapports
+                </a>
 
-            <a href="#"
-               class="card-link">
-                Voir mes rapports
-            </a>
+            </article>
 
-        </article>
+        </section>
 
-    </section>
+    </main>
 
-</main>
+</div>
+
+<script th:src="@{/js/dashboard.js}"></script>
 
 </body>
 </html>

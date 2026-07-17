@@ -3,7 +3,7 @@ package com.example.cdgreport.entity;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "UTILISATEUR")
+@Table(name = "UTILISATEUR", schema = "dbo")
 public class AppUser {
 
     @Id

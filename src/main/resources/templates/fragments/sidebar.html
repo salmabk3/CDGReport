@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fr"
+      xmlns:th="http://www.thymeleaf.org">
+
+<body>
+
+<aside th:fragment="sidebar"
+       class="sidebar">
+
+    <div class="sidebar-title">
+        Navigation
+    </div>
+
+    <nav class="sidebar-navigation">
+
+        <a th:href="@{/dashboard}"
+           class="sidebar-link">
+
+            <span class="sidebar-icon">⌂</span>
+            <span>Tableau de bord</span>
+
+        </a>
+
+        <a th:href="@{/user/rapports/nouveau}"
+           class="sidebar-link">
+
+            <span class="sidebar-icon">＋</span>
+            <span>Nouvelle demande</span>
+
+        </a>
+
+        <a th:href="@{/user/rapports}"
+           class="sidebar-link">
+
+            <span class="sidebar-icon">≡</span>
+            <span>Mes demandes</span>
+
+        </a>
+
+        <div class="sidebar-separator"></div>
+
+        <div class="sidebar-section-header">
+
+            <p class="sidebar-section-title">
+                Mes rapports
+            </p>
+
+        </div>
+
+        <p th:if="${navigationMenus == null
+                   or #lists.isEmpty(navigationMenus)}"
+           class="sidebar-empty">
+
+            Aucun rapport classé dans vos menus.
+
+        </p>
+
+        <div th:if="${navigationMenus != null}"
+             th:each="menu : ${navigationMenus}"
+             class="sidebar-menu open">
+
+            <button type="button"
+                    class="sidebar-menu-button"
+                    th:attr="aria-label=${'Ouvrir le menu ' + menu.libelleMenu}">
+
+                <span class="menu-name"
+                      th:text="${menu.libelleMenu}">
+                    Nom du menu
+                </span>
+
+                <span class="menu-arrow">
+                    ▾
+                </span>
+
+            </button>
+
+            <ul class="sidebar-submenus">
+
+                <li th:if="${menu.sousMenus == null
+                            or #lists.isEmpty(menu.sousMenus)}"
+                    class="sidebar-submenu-empty">
+
+                    Aucun sous-menu
+
+                </li>
+
+                <li th:if="${menu.sousMenus != null}"
+                    th:each="sousMenu : ${menu.sousMenus}">
+
+                    <a th:href="@{/user/rapports/{id}(
+                            id=${sousMenu.rapport.idRapport}
+                        )}"
+                       th:title="${sousMenu.libelleSousMenu}">
+
+                        <span class="submenu-dot"></span>
+
+                        <span th:text="${sousMenu.libelleSousMenu}">
+                            Nom du sous-menu
+                        </span>
+
+                    </a>
+
+                </li>
+
+            </ul>
+
+        </div>
+
+    </nav>
+
+</aside>
+
+</body>
+</html>

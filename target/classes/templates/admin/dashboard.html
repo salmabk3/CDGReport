@@ -8,7 +8,7 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title>Tableau de bord DSI</title>
+    <title>Tableau de bord DSI - CDGReport</title>
 
     <link rel="stylesheet"
           th:href="@{/css/dashboard.css}">
@@ -18,180 +18,246 @@
 
 <div th:replace="~{fragments/navbar :: navbar}"></div>
 
-<main class="dashboard-container">
+<div class="application-layout">
 
-    <section class="welcome-section admin-welcome">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
 
-        <div>
-            <p class="welcome-label">
-                Espace DSI
-            </p>
+    <main class="main-content">
 
-            <h1>
-                Bonjour
-                <span th:text="${user.prenom}">
-                    Prénom
-                </span>
-                <span th:text="${user.nom}">
-                    Nom
-                </span>
-            </h1>
+        <section class="welcome-section admin-welcome">
 
-            <p>
-                Gérez les demandes et les rapports
-                de l'application.
-            </p>
-        </div>
+            <div>
 
-        <div class="user-badge admin-badge">
-            DSI
-        </div>
+                <p class="welcome-label">
+                    Espace DSI
+                </p>
 
-    </section>
+                <h1>
+                    Bonjour
+                    <span th:text="${user.prenom}">
+                        Prénom
+                    </span>
 
-    <section class="information-card">
+                    <span th:text="${user.nom}">
+                        Nom
+                    </span>
+                </h1>
 
-        <h2>Informations du compte</h2>
-
-        <div class="information-grid">
-
-            <div class="information-item">
-
-                <span class="information-label">
-                    Nom d'utilisateur
-                </span>
-
-                <strong th:text="${user.usernameAd}">
-                    test.admin
-                </strong>
+                <p>
+                    Gérez les demandes, les sources de données,
+                    les rapports et leur publication.
+                </p>
 
             </div>
 
-            <div class="information-item">
+            <div class="user-badge">
+                DSI
+            </div>
 
-                <span class="information-label">
-                    Email
-                </span>
+        </section>
 
-                <strong th:text="${user.email}">
-                    test.admin@mycompany.local
-                </strong>
+        <section class="information-card">
+
+            <div class="section-heading">
+
+                <div>
+                    <h2>Informations du compte</h2>
+
+                    <p>
+                        Informations de votre profil DSI.
+                    </p>
+                </div>
+
+                <a th:href="@{/profile}"
+                   class="secondary-link">
+                    Voir mon profil
+                </a>
 
             </div>
 
-            <div class="information-item">
+            <div class="information-grid">
 
-                <span class="information-label">
-                    Type
-                </span>
+                <div class="information-item">
 
-                <strong th:text="${user.typeUtilisateur}">
-                    DSI
-                </strong>
+                    <span class="information-label">
+                        Nom d'utilisateur
+                    </span>
+
+                    <strong th:text="${user.usernameAd}">
+                        test.admin
+                    </strong>
+
+                </div>
+
+                <div class="information-item">
+
+                    <span class="information-label">
+                        Email
+                    </span>
+
+                    <strong th:text="${user.email}">
+                        test.admin@mycompany.local
+                    </strong>
+
+                </div>
+
+                <div class="information-item">
+
+                    <span class="information-label">
+                        Type
+                    </span>
+
+                    <strong th:text="${user.typeUtilisateur}">
+                        DSI
+                    </strong>
+
+                </div>
+
+                <div class="information-item">
+
+                    <span class="information-label">
+                        Service
+                    </span>
+
+                    <strong th:text="${user.idService}">
+                        -
+                    </strong>
+
+                </div>
 
             </div>
 
-            <div class="information-item">
+        </section>
 
-                <span class="information-label">
-                    Groupes Active Directory
-                </span>
+        <section class="dashboard-cards">
 
-                <strong th:text="${authorities}">
-                    APP_ADMINS
-                </strong>
+            <article class="dashboard-card">
 
-            </div>
+                <div class="card-icon">
+                    !
+                </div>
 
-        </div>
+                <h2>Demandes en attente</h2>
 
-    </section>
+                <p>
+                    Consultez les nouvelles demandes envoyées
+                    par les employés.
+                </p>
 
-    <section class="dashboard-cards">
+                <a href="#"
+                   class="card-link disabled-link">
+                    Bientôt disponible
+                </a>
 
-        <article class="dashboard-card">
+            </article>
 
-            <div class="card-icon">
-                !
-            </div>
+            <article class="dashboard-card">
 
-            <h2>Demandes en attente</h2>
+                <div class="card-icon">
+                    ✓
+                </div>
 
-            <p>
-                Consulter les nouvelles demandes
-                envoyées par les employés.
-            </p>
+                <h2>Demandes prises en charge</h2>
 
-            <a href="#"
-               class="card-link">
-                Voir les demandes
-            </a>
+                <p>
+                    Suivez les demandes actuellement traitées
+                    par la DSI.
+                </p>
 
-        </article>
+                <a href="#"
+                   class="card-link disabled-link">
+                    Bientôt disponible
+                </a>
 
-        <article class="dashboard-card">
+            </article>
 
-            <div class="card-icon">
-                ✓
-            </div>
+            <article class="dashboard-card">
 
-            <h2>Demandes prises en charge</h2>
+                <div class="card-icon">
+                    DB
+                </div>
 
-            <p>
-                Suivre les demandes actuellement
-                traitées par la DSI.
-            </p>
+                <h2>Sources de données</h2>
 
-            <a href="#"
-               class="card-link">
-                Suivre le traitement
-            </a>
+                <p>
+                    Consultez et testez les connexions aux bases
+                    SQL Server, Oracle et MySQL.
+                </p>
 
-        </article>
+                <a th:href="@{/admin/sources}"
+                   class="card-link">
+                    Gérer les sources
+                </a>
 
-        <article class="dashboard-card">
+            </article>
 
-            <div class="card-icon">
-                SQL
-            </div>
+            <article class="dashboard-card">
 
-            <h2>Gestion des rapports</h2>
+                <div class="card-icon">
+                    +
+                </div>
 
-            <p>
-                Créer et administrer les rapports
-                associés aux demandes.
-            </p>
+                <h2>Nouvelle demande</h2>
 
-            <a href="#"
-               class="card-link">
-                Gérer les rapports
-            </a>
+                <p>
+                    Créez également une demande de rapport depuis
+                    votre espace DSI.
+                </p>
 
-        </article>
+                <a th:href="@{/user/rapports/nouveau}"
+                   class="card-link">
+                    Créer une demande
+                </a>
 
-        <article class="dashboard-card">
+            </article>
 
-            <div class="card-icon">
-                ↻
-            </div>
+            <article class="dashboard-card">
 
-            <h2>Historique</h2>
+                <div class="card-icon">
+                    SQL
+                </div>
 
-            <p>
-                Consulter l'historique des exécutions
-                et des actions.
-            </p>
+                <h2>Gestion des rapports</h2>
 
-            <a href="#"
-               class="card-link">
-                Consulter l'historique
-            </a>
+                <p>
+                    Créez les requêtes, exécutez-les et publiez
+                    leurs résultats.
+                </p>
 
-        </article>
+                <a href="#"
+                   class="card-link disabled-link">
+                    Bientôt disponible
+                </a>
 
-    </section>
+            </article>
 
-</main>
+            <article class="dashboard-card">
+
+                <div class="card-icon">
+                    ↻
+                </div>
+
+                <h2>Historique</h2>
+
+                <p>
+                    Consultez l’historique des traitements et
+                    des exécutions.
+                </p>
+
+                <a href="#"
+                   class="card-link disabled-link">
+                    Bientôt disponible
+                </a>
+
+            </article>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script th:src="@{/js/dashboard.js}"></script>
 
 </body>
 </html>

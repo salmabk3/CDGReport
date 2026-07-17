@@ -4,49 +4,146 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>Mon profil</title>
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Mon profil - CDGReport</title>
+
+    <link rel="stylesheet"
+          th:href="@{/css/dashboard.css}">
 </head>
 
 <body>
 
-<h1>Mon profil</h1>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
 
-<p>
-    Nom :
-    <span th:text="${user.nom}"></span>
-</p>
+<div class="application-layout">
 
-<p>
-    Prénom :
-    <span th:text="${user.prenom}"></span>
-</p>
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
 
-<p>
-    Username AD :
-    <span th:text="${user.usernameAd}"></span>
-</p>
+    <main class="main-content">
 
-<p>
-    Email :
-    <span th:text="${user.email}"></span>
-</p>
+        <header class="page-header">
 
-<p>
-    Type utilisateur :
-    <span th:text="${user.typeUtilisateur}"></span>
-</p>
+            <div>
 
-<p>
-    Service :
-    <span th:text="${user.idService}"></span>
-</p>
+                <p class="page-label">
+                    Compte utilisateur
+                </p>
 
-<p>
-    Groupes Active Directory :
-    <span th:text="${authorities}"></span>
-</p>
+                <h1>Mon profil</h1>
 
-<a th:href="@{/logout}">Se déconnecter</a>
+                <p>
+                    Consultez vos informations enregistrées dans CDGReport.
+                </p>
+
+            </div>
+
+            <a th:href="@{/dashboard}"
+               class="button-secondary">
+                Retour au dashboard
+            </a>
+
+        </header>
+
+        <section class="information-card">
+
+            <div class="section-heading">
+
+                <div>
+                    <h2>Informations personnelles</h2>
+
+                    <p>
+                        Ces informations proviennent de la base SQL Server.
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="information-grid">
+
+                <div class="information-item">
+
+                    <span class="information-label">
+                        Nom
+                    </span>
+
+                    <strong th:text="${user.nom}">
+                        Nom
+                    </strong>
+
+                </div>
+
+                <div class="information-item">
+
+                    <span class="information-label">
+                        Prénom
+                    </span>
+
+                    <strong th:text="${user.prenom}">
+                        Prénom
+                    </strong>
+
+                </div>
+
+                <div class="information-item">
+
+                    <span class="information-label">
+                        Username
+                    </span>
+
+                    <strong th:text="${user.usernameAd}">
+                        test.user
+                    </strong>
+
+                </div>
+
+                <div class="information-item">
+
+                    <span class="information-label">
+                        Email
+                    </span>
+
+                    <strong th:text="${user.email}">
+                        email
+                    </strong>
+
+                </div>
+
+                <div class="information-item">
+
+                    <span class="information-label">
+                        Type utilisateur
+                    </span>
+
+                    <strong th:text="${user.typeUtilisateur}">
+                        EMPLOYE
+                    </strong>
+
+                </div>
+
+                <div class="information-item">
+
+                    <span class="information-label">
+                        Service
+                    </span>
+
+                    <strong th:text="${user.idService}">
+                        Service
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script th:src="@{/js/dashboard.js}"></script>
 
 </body>
 </html>

@@ -1,0 +1,226 @@
+package com.example.cdgreport.service;
+
+import com.example.cdgreport.entity.AppUser;
+import com.example.cdgreport.entity.Menu;
+import com.example.cdgreport.entity.Rapport;
+import com.example.cdgreport.repository.AppUserRepository;
+import com.example.cdgreport.repository.RapportRepository;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+@Service
+public class RapportService {
+
+    private final RapportRepository rapportRepository;
+    private final AppUserRepository appUserRepository;
+    private final MenuService menuService;
+
+    public RapportService(
+            RapportRepository rapportRepository,
+            AppUserRepository appUserRepository,
+            MenuService menuService
+    ) {
+        this.rapportRepository = rapportRepository;
+        this.appUserRepository = appUserRepository;
+        this.menuService = menuService;
+    }
+
+    /**
+     * Crée dans une seule transaction :
+     * 1. le rapport ;
+     * 2. le menu existant ou nouveau ;
+     * 3. le sous-menu associé au rapport.
+     */
+    @Transactional
+    public Rapport creerDemande(
+            String usernameAd,
+            String titre,
+            String descriptionBesoin,
+            String modeMenu,
+            Long idMenu,
+            String nouveauLibelleMenu,
+            String libelleSousMenu
+    ) {
+        validerDemande(
+                titre,
+                descriptionBesoin,
+                libelleSousMenu
+        );
+
+        AppUser demandeur =
+                trouverUtilisateurParUsername(usernameAd);
+
+        Rapport rapport = new Rapport();
+
+        rapport.setTitre(titre.trim());
+        rapport.setDescriptionBesoin(
+                descriptionBesoin.trim()
+        );
+
+        /*
+         * Valeur autorisée par la contrainte SQL :
+         * SOUMIS, EN_COURS, DISPONIBLE ou REJETE.
+         */
+        rapport.setStatut("SOUMIS");
+        rapport.setDemandeur(demandeur);
+
+        Rapport rapportEnregistre =
+                rapportRepository.save(rapport);
+
+        Menu menu = menuService.trouverOuCreerMenu(
+                usernameAd,
+                modeMenu,
+                idMenu,
+                nouveauLibelleMenu
+        );
+
+        menuService.creerSousMenu(
+                usernameAd,
+                menu,
+                libelleSousMenu,
+                rapportEnregistre
+        );
+
+        return rapportEnregistre;
+    }
+
+    /**
+     * Retourne toutes les demandes créées
+     * par l'utilisateur connecté.
+     */
+    @Transactional(readOnly = true)
+    public List<Rapport> trouverDemandesUtilisateur(
+            String usernameAd
+    ) {
+        AppUser demandeur =
+                trouverUtilisateurParUsername(usernameAd);
+
+        return rapportRepository
+                .findByDemandeurOrderByDateDemandeDesc(
+                        demandeur
+                );
+    }
+
+    /**
+     * Retourne un rapport uniquement lorsqu'il appartient
+     * à l'utilisateur connecté.
+     */
+    @Transactional(readOnly = true)
+    public Rapport trouverDemandeUtilisateur(
+            Long idRapport,
+            String usernameAd
+    ) {
+        Rapport rapport = rapportRepository
+                .findDetailByIdRapport(idRapport)
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Demande de rapport introuvable."
+                        )
+                );
+
+        String usernameDemandeur =
+                rapport.getDemandeur().getUsernameAd();
+
+        String usernameNormalise =
+                normaliserUsername(usernameAd);
+
+        if (!usernameDemandeur.equalsIgnoreCase(
+                usernameNormalise
+        )) {
+            throw new AccessDeniedException(
+                    "Vous n'êtes pas autorisé à consulter cette demande."
+            );
+        }
+
+        return rapport;
+    }
+
+    private void validerDemande(
+            String titre,
+            String descriptionBesoin,
+            String libelleSousMenu
+    ) {
+        if (titre == null || titre.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Le titre est obligatoire."
+            );
+        }
+
+        String titreNettoye = titre.trim();
+
+        if (titreNettoye.length() > 200) {
+            throw new IllegalArgumentException(
+                    "Le titre ne doit pas dépasser 200 caractères."
+            );
+        }
+
+        if (descriptionBesoin == null
+                || descriptionBesoin.isBlank()) {
+            throw new IllegalArgumentException(
+                    "La description du besoin est obligatoire."
+            );
+        }
+
+        if (libelleSousMenu == null
+                || libelleSousMenu.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Le nom du sous-menu est obligatoire."
+            );
+        }
+
+        if (libelleSousMenu.trim().length() > 150) {
+            throw new IllegalArgumentException(
+                    "Le nom du sous-menu ne doit pas dépasser "
+                            + "150 caractères."
+            );
+        }
+    }
+
+    private AppUser trouverUtilisateurParUsername(
+            String usernameAd
+    ) {
+        String usernameNormalise =
+                normaliserUsername(usernameAd);
+
+        return appUserRepository
+                .findByUsernameAdIgnoreCase(
+                        usernameNormalise
+                )
+                .orElseThrow(() ->
+                        new IllegalStateException(
+                                "Le profil SQL Server de l'utilisateur "
+                                        + usernameNormalise
+                                        + " est introuvable."
+                        )
+                );
+    }
+
+    private String normaliserUsername(String usernameAd) {
+
+        if (usernameAd == null || usernameAd.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Le nom d'utilisateur est obligatoire."
+            );
+        }
+
+        String username = usernameAd.trim();
+
+        if (username.contains("\\")) {
+            username = username.substring(
+                    username.lastIndexOf("\\") + 1
+            );
+        }
+
+        if (username.contains("@")) {
+            username = username.substring(
+                    0,
+                    username.indexOf("@")
+            );
+        }
+
+        return username;
+    }
+}

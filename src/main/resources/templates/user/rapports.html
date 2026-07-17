@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="fr"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Mes demandes - CDGReport</title>
+
+    <link rel="stylesheet"
+          th:href="@{/css/dashboard.css}">
+</head>
+
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="application-layout">
+
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+
+    <main class="main-content">
+
+        <header class="page-header">
+
+            <div>
+
+                <p class="page-label">
+                    Demandes de rapport
+                </p>
+
+                <h1>Mes demandes</h1>
+
+                <p>
+                    Consultez vos demandes et suivez leur traitement.
+                </p>
+
+            </div>
+
+            <a th:href="@{/user/rapports/nouveau}"
+               class="primary-button">
+                Nouvelle demande
+            </a>
+
+        </header>
+
+        <div th:if="${successMessage}"
+             class="alert alert-success"
+             th:text="${successMessage}">
+        </div>
+
+        <div th:if="${errorMessage}"
+             class="alert alert-error"
+             th:text="${errorMessage}">
+        </div>
+
+        <div th:if="${rapports == null
+                     or #lists.isEmpty(rapports)}"
+             class="empty-state">
+
+            <p>
+                Vous n’avez encore créé aucune demande.
+            </p>
+
+            <a th:href="@{/user/rapports/nouveau}"
+               class="primary-button">
+                Créer ma première demande
+            </a>
+
+        </div>
+
+        <div th:if="${rapports != null
+                    and !#lists.isEmpty(rapports)}"
+             class="table-container">
+
+            <table>
+
+                <thead>
+                <tr>
+                    <th>Titre</th>
+                    <th>Date de demande</th>
+                    <th>Statut</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr th:each="rapport : ${rapports}">
+
+                    <td th:text="${rapport.titre}">
+                        Titre du rapport
+                    </td>
+
+                    <td th:text="${rapport.dateDemande != null
+                            ? #temporals.format(
+                                rapport.dateDemande,
+                                'dd/MM/yyyy HH:mm'
+                            )
+                            : '-'}">
+                        Date
+                    </td>
+
+                    <td>
+
+                        <span th:if="${rapport.statut == 'SOUMIS'}"
+                              class="status-badge status-waiting">
+                            Soumis
+                        </span>
+
+                        <span th:if="${rapport.statut == 'EN_COURS'}"
+                              class="status-badge status-progress">
+                            En cours
+                        </span>
+
+                        <span th:if="${rapport.statut == 'DISPONIBLE'}"
+                              class="status-badge status-success">
+                            Disponible
+                        </span>
+
+                        <span th:if="${rapport.statut == 'REJETE'}"
+                              class="status-badge status-danger">
+                            Rejeté
+                        </span>
+
+                        <span th:if="${rapport.statut != 'SOUMIS'
+                                     and rapport.statut != 'EN_COURS'
+                                     and rapport.statut != 'DISPONIBLE'
+                                     and rapport.statut != 'REJETE'}"
+                              class="status-badge"
+                              th:text="${rapport.statut}">
+                            Statut inconnu
+                        </span>
+
+                    </td>
+
+                    <td>
+
+                        <a th:href="@{/user/rapports/{id}(
+                                id=${rapport.idRapport}
+                            )}">
+                            Consulter
+                        </a>
+
+                    </td>
+
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script th:src="@{/js/dashboard.js}"></script>
+
+</body>
+</html>

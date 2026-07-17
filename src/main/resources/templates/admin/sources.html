@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="fr"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Sources de données - CDGReport</title>
+
+    <link rel="stylesheet"
+          th:href="@{/css/dashboard.css}">
+</head>
+
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="application-layout">
+
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+
+    <main class="main-content">
+
+        <header class="page-header">
+
+            <div>
+
+                <p class="page-label">
+                    Administration
+                </p>
+
+                <h1>Sources de données</h1>
+
+                <p>
+                    Consultez et testez les connexions aux bases externes.
+                </p>
+
+            </div>
+
+            <a th:href="@{/admin/dashboard}"
+               class="button-secondary">
+                Retour au dashboard
+            </a>
+
+        </header>
+
+        <div th:if="${successMessage}"
+             class="alert alert-success"
+             th:text="${successMessage}">
+        </div>
+
+        <div th:if="${errorMessage}"
+             class="alert alert-error"
+             th:text="${errorMessage}">
+        </div>
+
+        <div th:if="${sources == null
+                     or #lists.isEmpty(sources)}"
+             class="empty-state">
+
+            <p>
+                Aucune source de données n’est enregistrée.
+            </p>
+
+        </div>
+
+        <div th:if="${sources != null
+                    and !#lists.isEmpty(sources)}"
+             class="table-container">
+
+            <table>
+
+                <thead>
+                <tr>
+                    <th>Nom</th>
+                    <th>SGBD</th>
+                    <th>Serveur</th>
+                    <th>Port</th>
+                    <th>Base</th>
+                    <th>Schéma</th>
+                    <th>Compte technique</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr th:each="source : ${sources}">
+
+                    <td th:text="${source.nomSource}">
+                        Nom source
+                    </td>
+
+                    <td th:text="${source.typeSgbd}">
+                        SGBD
+                    </td>
+
+                    <td th:text="${source.host}">
+                        localhost
+                    </td>
+
+                    <td th:text="${source.port}">
+                        1433
+                    </td>
+
+                    <td th:text="${source.nomBase}">
+                        Base
+                    </td>
+
+                    <td th:text="${source.schemaSource != null
+                                ? source.schemaSource
+                                : '-'}">
+                        Schéma
+                    </td>
+
+                    <td th:text="${source.usernameTechnique}">
+                        Utilisateur
+                    </td>
+
+                    <td>
+
+                        <form th:action="@{/admin/sources/{id}/tester(
+                                id=${source.idSource}
+                            )}"
+                              method="post">
+
+                            <button type="submit"
+                                    class="button-primary">
+                                Tester
+                            </button>
+
+                        </form>
+
+                    </td>
+
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script th:src="@{/js/dashboard.js}"></script>
+
+</body>
+</html>
