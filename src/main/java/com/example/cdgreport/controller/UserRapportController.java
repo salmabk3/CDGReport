@@ -13,21 +13,29 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+
 
 @Controller
 public class UserRapportController {
 
     private final RapportService rapportService;
     private final MenuService menuService;
+    private final ObjectMapper objectMapper;
 
     public UserRapportController(
             RapportService rapportService,
-            MenuService menuService
+            MenuService menuService,
+            ObjectMapper objectMapper
     ) {
         this.rapportService = rapportService;
         this.menuService = menuService;
+        this.objectMapper = objectMapper;
     }
 
     /**
@@ -191,13 +199,9 @@ public class UserRapportController {
      */
     @GetMapping("/user/rapports/{id}")
     public String afficherDetailRapport(
-            @PathVariable("id")
-            Long idRapport,
-
+            @PathVariable("id") Long idRapport,
             Authentication authentication,
-
             Model model,
-
             RedirectAttributes redirectAttributes
     ) {
         try {
@@ -207,12 +211,62 @@ public class UserRapportController {
                             authentication.getName()
                     );
 
-            model.addAttribute("rapport", rapport);
+            List<LinkedHashMap<String, Object>> resultatLignes =
+                    new ArrayList<>();
+
+            List<String> resultatColonnes =
+                    new ArrayList<>();
+
+            if (rapport.getResultatDonnees() != null
+                    && !rapport.getResultatDonnees().isBlank()) {
+
+                try {
+                    resultatLignes =
+                            objectMapper.readValue(
+                                    rapport.getResultatDonnees(),
+                                    new TypeReference<
+                                            List<LinkedHashMap<String, Object>>
+                                            >() {
+                                    }
+                            );
+
+                    if (!resultatLignes.isEmpty()) {
+                        resultatColonnes =
+                                new ArrayList<>(
+                                        resultatLignes
+                                                .get(0)
+                                                .keySet()
+                                );
+                    }
+
+                } catch (Exception exception) {
+                    throw new IllegalStateException(
+                            "Impossible de lire le résultat du rapport.",
+                            exception
+                    );
+                }
+            }
+
+            model.addAttribute(
+                    "rapport",
+                    rapport
+            );
+
+            model.addAttribute(
+                    "resultatColonnes",
+                    resultatColonnes
+            );
+
+            model.addAttribute(
+                    "resultatLignes",
+                    resultatLignes
+            );
 
             return "user/detail-rapport";
 
         } catch (
                 IllegalArgumentException
+                | IllegalStateException
                 | AccessDeniedException exception
         ) {
             redirectAttributes.addFlashAttribute(

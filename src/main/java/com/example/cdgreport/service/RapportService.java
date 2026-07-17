@@ -3,6 +3,8 @@ package com.example.cdgreport.service;
 import com.example.cdgreport.entity.AppUser;
 import com.example.cdgreport.entity.Menu;
 import com.example.cdgreport.entity.Rapport;
+import com.example.cdgreport.entity.SourceDonnees;
+import com.example.cdgreport.repository.SourceDonneesRepository;
 import com.example.cdgreport.repository.AppUserRepository;
 import com.example.cdgreport.repository.RapportRepository;
 import org.springframework.security.access.AccessDeniedException;
@@ -17,15 +19,18 @@ public class RapportService {
     private final RapportRepository rapportRepository;
     private final AppUserRepository appUserRepository;
     private final MenuService menuService;
+    private final SourceDonneesRepository sourceDonneesRepository;
 
     public RapportService(
             RapportRepository rapportRepository,
             AppUserRepository appUserRepository,
-            MenuService menuService
+            MenuService menuService,
+            SourceDonneesRepository sourceDonneesRepository
     ) {
         this.rapportRepository = rapportRepository;
         this.appUserRepository = appUserRepository;
         this.menuService = menuService;
+        this.sourceDonneesRepository= sourceDonneesRepository;
     }
 
     /**
@@ -137,6 +142,99 @@ public class RapportService {
 
         return rapport;
     }
+    /**
+     * Retourne toutes les demandes pour DSI.
+     */
+    @Transactional(readOnly = true)
+    public List<Rapport> trouverToutesLesDemandes(){
+
+        return rapportRepository.findAllByOrderByDateDemandeDesc();
+    }
+    /**
+     * Retourne le détail d'une demande pour la DSI.
+     */
+    @Transactional(readOnly = true)
+    public Rapport trouverRapportPourDsi(Long idRapport){
+
+        return rapportRepository
+                .findDetailByIdRapport(idRapport)
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Demande de rapport introuvable"
+                        )
+                );
+    }
+
+    /**
+     * Permet au DSI connecté de prendre
+     * une demande en charge.
+     */
+    @Transactional
+    public Rapport prendreEnCharge(Long idRapport,String usernameDsi){
+
+        Rapport rapport = rapportRepository
+                .findDetailByIdRapport(idRapport)
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Demande de rapport introuvable"));
+
+        if(!"SOUMIS".equalsIgnoreCase(rapport.getStatut())){
+            throw new IllegalStateException("Cette demande ne peut plus etre prise en charge");
+        }
+
+        AppUser traitant=
+                trouverUtilisateurParUsername(usernameDsi);
+        if(!"DSI".equalsIgnoreCase(traitant.getTypeUtilisateur())){
+            throw new AccessDeniedException("Seul un utilisateur DSI peut prendre une demande en charge");
+
+        }
+        rapport.setTraitant(traitant);
+        rapport.setStatut("EN_COURS");
+
+        return rapportRepository.save(rapport);
+    }
+
+    //enregistrer la config du DSI
+    @Transactional
+    public Rapport enregistrerConfiguration(
+            Long idRapport,
+            Long idSource,
+            String requeteSql,
+            String usernameDsi){
+
+        Rapport rapport = rapportRepository
+                .findDetailByIdRapport(idRapport)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Demande de rapport introuvable"));
+
+        if(!"EN_COURS".equalsIgnoreCase(rapport.getStatut())){
+            throw new IllegalStateException("La demande doit etre en cours de traitement");
+        }
+
+        AppUser dsi= trouverUtilisateurParUsername(usernameDsi);
+
+        if(rapport.getTraitant()==null || !rapport.getTraitant().getIdUtilisateur().equals(dsi.getIdUtilisateur())){
+            throw new AccessDeniedException("Cette demande est prise en charge par un autre utilisateur DSI");
+        }
+
+        if(idSource==null){
+            throw new IllegalArgumentException("La source de données est obligatoire");
+        }
+
+        if(requeteSql==null || requeteSql.isBlank()){
+            throw new IllegalArgumentException("La requete SQL est obligatoire");
+        }
+
+        SourceDonnees source=sourceDonneesRepository.findById(idSource).orElseThrow(() ->
+                new IllegalArgumentException("Source de données introuvable"));
+
+        rapport.setSourceDonnees(source);
+        rapport.setRequeteSql(requeteSql.trim());
+
+        return rapportRepository.saveAndFlush(rapport);
+
+    }
+
 
     private void validerDemande(
             String titre,

@@ -24,6 +24,8 @@
 
     <main class="main-content">
 
+        <!-- Zone de bienvenue -->
+
         <section class="welcome-section">
 
             <div>
@@ -34,18 +36,21 @@
 
                 <h1>
                     Bonjour
-                    <span th:text="${user.prenom}">
+
+                    <span th:if="${user != null}"
+                          th:text="${user.prenom}">
                         Prénom
                     </span>
 
-                    <span th:text="${user.nom}">
+                    <span th:if="${user != null}"
+                          th:text="${user.nom}">
                         Nom
                     </span>
                 </h1>
 
                 <p>
-                    Créez vos demandes, suivez leur traitement et
-                    consultez les rapports préparés par la DSI.
+                    Créez vos demandes, suivez leur traitement
+                    et consultez les rapports préparés par la DSI.
                 </p>
 
             </div>
@@ -56,80 +61,11 @@
 
         </section>
 
-        <section class="information-card">
-
-            <div class="section-heading">
-
-                <div>
-                    <h2>Mes informations</h2>
-
-                    <p>
-                        Informations de votre profil professionnel.
-                    </p>
-                </div>
-
-                <a th:href="@{/profile}"
-                   class="secondary-link">
-                    Voir mon profil
-                </a>
-
-            </div>
-
-            <div class="information-grid">
-
-                <div class="information-item">
-
-                    <span class="information-label">
-                        Nom d'utilisateur
-                    </span>
-
-                    <strong th:text="${user.usernameAd}">
-                        test.user
-                    </strong>
-
-                </div>
-
-                <div class="information-item">
-
-                    <span class="information-label">
-                        Email
-                    </span>
-
-                    <strong th:text="${user.email}">
-                        test.user@mycompany.local
-                    </strong>
-
-                </div>
-
-                <div class="information-item">
-
-                    <span class="information-label">
-                        Type
-                    </span>
-
-                    <strong th:text="${user.typeUtilisateur}">
-                        EMPLOYE
-                    </strong>
-
-                </div>
-
-                <div class="information-item">
-
-                    <span class="information-label">
-                        Service
-                    </span>
-
-                    <strong th:text="${user.idService}">
-                        19
-                    </strong>
-
-                </div>
-
-            </div>
-
-        </section>
+        <!-- Cartes du tableau de bord -->
 
         <section class="dashboard-cards">
+
+            <!-- Nouvelle demande -->
 
             <article class="dashboard-card">
 
@@ -151,6 +87,8 @@
 
             </article>
 
+            <!-- Mes demandes -->
+
             <article class="dashboard-card">
 
                 <div class="card-icon">
@@ -160,8 +98,8 @@
                 <h2>Mes demandes</h2>
 
                 <p>
-                    Consultez le statut de vos demandes et suivez
-                    leur progression.
+                    Consultez le statut de vos demandes
+                    et suivez leur progression.
                 </p>
 
                 <a th:href="@{/user/rapports}"
@@ -170,6 +108,8 @@
                 </a>
 
             </article>
+
+            <!-- Mes rapports -->
 
             <article class="dashboard-card">
 
@@ -180,8 +120,8 @@
                 <h2>Mes rapports</h2>
 
                 <p>
-                    Utilisez les menus personnels à gauche pour
-                    ouvrir directement vos rapports.
+                    Utilisez vos menus personnels dans la barre latérale
+                    pour ouvrir directement vos rapports disponibles.
                 </p>
 
                 <a th:href="@{/user/rapports}"

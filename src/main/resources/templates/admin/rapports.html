@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="fr"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Demandes de rapport - CDGReport</title>
+
+    <link rel="stylesheet"
+          th:href="@{/css/dashboard.css}">
+</head>
+
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="application-layout">
+
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+
+    <main class="main-content">
+
+        <header class="page-header">
+
+            <div>
+
+                <p class="page-label">
+                    Espace DSI
+                </p>
+
+                <h1>Demandes de rapport</h1>
+
+                <p>
+                    Consultez les demandes envoyées par les employés
+                    et prenez-les en charge.
+                </p>
+
+            </div>
+
+            <a th:href="@{/admin/dashboard}"
+               class="button-secondary">
+                Retour au tableau de bord
+            </a>
+
+        </header>
+
+        <!-- Message de succès -->
+
+        <div th:if="${successMessage}"
+             class="alert alert-success"
+             th:text="${successMessage}">
+        </div>
+
+        <!-- Message d'erreur -->
+
+        <div th:if="${errorMessage}"
+             class="alert alert-error"
+             th:text="${errorMessage}">
+        </div>
+
+        <!-- Aucune demande -->
+
+        <div th:if="${rapports == null
+                     or #lists.isEmpty(rapports)}"
+             class="empty-state">
+
+            <p>
+                Aucune demande de rapport n’est disponible.
+            </p>
+
+        </div>
+
+        <!-- Tableau des demandes -->
+
+        <div th:if="${rapports != null
+                    and !#lists.isEmpty(rapports)}"
+             class="table-container">
+
+            <table>
+
+                <thead>
+
+                <tr>
+                    <th>Titre</th>
+                    <th>Demandeur</th>
+                    <th>Date de demande</th>
+                    <th>Statut</th>
+                    <th>Traitant</th>
+                    <th>Action</th>
+                </tr>
+
+                </thead>
+
+                <tbody>
+
+                <tr th:each="rapport : ${rapports}">
+
+                    <!-- Titre -->
+
+                    <td th:text="${rapport.titre}">
+                        Titre du rapport
+                    </td>
+
+                    <!-- Demandeur -->
+
+                    <td>
+
+                        <span th:if="${rapport.demandeur != null
+                                     and rapport.demandeur.prenom != null
+                                     and rapport.demandeur.nom != null}"
+                              th:text="${rapport.demandeur.prenom
+                                        + ' '
+                                        + rapport.demandeur.nom}">
+                            Nom du demandeur
+                        </span>
+
+                        <span th:if="${rapport.demandeur != null
+                                     and (rapport.demandeur.prenom == null
+                                          or rapport.demandeur.nom == null)}"
+                              th:text="${rapport.demandeur.usernameAd}">
+                            Utilisateur AD
+                        </span>
+
+                        <span th:if="${rapport.demandeur == null}">
+                            -
+                        </span>
+
+                    </td>
+
+                    <!-- Date -->
+
+                    <td th:text="${rapport.dateDemande != null
+                            ? #temporals.format(
+                                rapport.dateDemande,
+                                'dd/MM/yyyy HH:mm'
+                            )
+                            : '-'}">
+                        Date
+                    </td>
+
+                    <!-- Statut -->
+
+                    <td>
+
+                        <span th:if="${rapport.statut == 'SOUMIS'}"
+                              class="status-badge status-waiting">
+                            Soumis
+                        </span>
+
+                        <span th:if="${rapport.statut == 'EN_COURS'}"
+                              class="status-badge status-progress">
+                            En cours
+                        </span>
+
+                        <span th:if="${rapport.statut == 'DISPONIBLE'}"
+                              class="status-badge status-success">
+                            Disponible
+                        </span>
+
+                        <span th:if="${rapport.statut == 'REJETE'}"
+                              class="status-badge status-danger">
+                            Rejeté
+                        </span>
+
+                        <span th:if="${rapport.statut != 'SOUMIS'
+                                     and rapport.statut != 'EN_COURS'
+                                     and rapport.statut != 'DISPONIBLE'
+                                     and rapport.statut != 'REJETE'}"
+                              class="status-badge"
+                              th:text="${rapport.statut}">
+                            Statut
+                        </span>
+
+                    </td>
+
+                    <!-- Traitant -->
+
+                    <td>
+
+                        <span th:if="${rapport.traitant != null
+                                     and rapport.traitant.prenom != null
+                                     and rapport.traitant.nom != null}"
+                              th:text="${rapport.traitant.prenom
+                                        + ' '
+                                        + rapport.traitant.nom}">
+                            Nom du traitant
+                        </span>
+
+                        <span th:if="${rapport.traitant != null
+                                     and (rapport.traitant.prenom == null
+                                          or rapport.traitant.nom == null)}"
+                              th:text="${rapport.traitant.usernameAd}">
+                            Utilisateur DSI
+                        </span>
+
+                        <span th:if="${rapport.traitant == null}">
+                            Non attribué
+                        </span>
+
+                    </td>
+
+                    <!-- Action -->
+
+                    <td>
+
+                        <a th:href="@{/admin/rapports/{id}(
+                                id=${rapport.idRapport}
+                            )}">
+                            Consulter
+                        </a>
+
+                    </td>
+
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script th:src="@{/js/dashboard.js}"></script>
+
+</body>
+</html>

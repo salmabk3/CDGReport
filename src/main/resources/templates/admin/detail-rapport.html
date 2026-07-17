@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="fr"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Détail de la demande - CDGReport</title>
+
+    <link rel="stylesheet"
+          th:href="@{/css/dashboard.css}">
+</head>
+
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="application-layout">
+
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+
+    <main class="main-content">
+
+        <header class="page-header">
+
+            <div>
+
+                <p class="page-label">
+                    Traitement DSI
+                </p>
+
+                <h1 th:text="${rapport.titre}">
+                    Détail de la demande
+                </h1>
+
+                <p>
+                    Consultez les informations de la demande
+                    et préparez le rapport demandé.
+                </p>
+
+            </div>
+
+            <a th:href="@{/admin/rapports}"
+               class="button-secondary">
+                Retour aux demandes
+            </a>
+
+        </header>
+
+        <div th:if="${successMessage}"
+             class="alert alert-success"
+             th:text="${successMessage}">
+        </div>
+
+        <div th:if="${errorMessage}"
+             class="alert alert-error"
+             th:text="${errorMessage}">
+        </div>
+
+        <!-- Informations du rapport -->
+
+        <section class="rapport-details">
+
+            <div class="detail-grid">
+
+                <div class="detail-item detail-item-full">
+
+                    <span class="detail-label">
+                        Description du besoin
+                    </span>
+
+                    <p class="detail-value"
+                       th:text="${rapport.descriptionBesoin}">
+                        Description du besoin
+                    </p>
+
+                </div>
+
+                <div class="detail-item">
+
+                    <span class="detail-label">
+                        Statut
+                    </span>
+
+                    <div class="detail-value">
+
+                        <span th:if="${rapport.statut == 'SOUMIS'}"
+                              class="status-badge status-waiting">
+                            Soumis
+                        </span>
+
+                        <span th:if="${rapport.statut == 'EN_COURS'}"
+                              class="status-badge status-progress">
+                            En cours
+                        </span>
+
+                        <span th:if="${rapport.statut == 'DISPONIBLE'}"
+                              class="status-badge status-success">
+                            Disponible
+                        </span>
+
+                        <span th:if="${rapport.statut == 'REJETE'}"
+                              class="status-badge status-danger">
+                            Rejeté
+                        </span>
+
+                        <span th:if="${rapport.statut != 'SOUMIS'
+                                     and rapport.statut != 'EN_COURS'
+                                     and rapport.statut != 'DISPONIBLE'
+                                     and rapport.statut != 'REJETE'}"
+                              class="status-badge"
+                              th:text="${rapport.statut}">
+                            Statut
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="detail-item">
+
+                    <span class="detail-label">
+                        Date de demande
+                    </span>
+
+                    <span class="detail-value"
+                          th:text="${rapport.dateDemande != null
+                                ? #temporals.format(
+                                    rapport.dateDemande,
+                                    'dd/MM/yyyy HH:mm'
+                                )
+                                : '-'}">
+                        Date de demande
+                    </span>
+
+                </div>
+
+                <div class="detail-item">
+
+                    <span class="detail-label">
+                        Demandé par
+                    </span>
+
+                    <span th:if="${rapport.demandeur != null
+                                 and rapport.demandeur.prenom != null
+                                 and rapport.demandeur.nom != null}"
+                          class="detail-value"
+                          th:text="${rapport.demandeur.prenom
+                                    + ' '
+                                    + rapport.demandeur.nom}">
+                        Nom du demandeur
+                    </span>
+
+                    <span th:if="${rapport.demandeur != null
+                                 and (rapport.demandeur.prenom == null
+                                      or rapport.demandeur.nom == null)}"
+                          class="detail-value"
+                          th:text="${rapport.demandeur.usernameAd}">
+                        Utilisateur AD
+                    </span>
+
+                    <span th:if="${rapport.demandeur == null}"
+                          class="detail-value">
+                        Demandeur non disponible
+                    </span>
+
+                </div>
+
+                <div class="detail-item">
+
+                    <span class="detail-label">
+                        Traité par
+                    </span>
+
+                    <span th:if="${rapport.traitant != null
+                                 and rapport.traitant.prenom != null
+                                 and rapport.traitant.nom != null}"
+                          class="detail-value"
+                          th:text="${rapport.traitant.prenom
+                                    + ' '
+                                    + rapport.traitant.nom}">
+                        Nom du traitant
+                    </span>
+
+                    <span th:if="${rapport.traitant != null
+                                 and (rapport.traitant.prenom == null
+                                      or rapport.traitant.nom == null)}"
+                          class="detail-value"
+                          th:text="${rapport.traitant.usernameAd}">
+                        Utilisateur DSI
+                    </span>
+
+                    <span th:if="${rapport.traitant == null}"
+                          class="detail-value">
+                        Aucun traitant pour le moment
+                    </span>
+
+                </div>
+
+                <div class="detail-item">
+
+                    <span class="detail-label">
+                        Source de données
+                    </span>
+
+                    <span th:if="${rapport.sourceDonnees != null}"
+                          class="detail-value"
+                          th:text="${rapport.sourceDonnees.nomSource}">
+                        Nom de la source
+                    </span>
+
+                    <span th:if="${rapport.sourceDonnees == null}"
+                          class="detail-value">
+                        Aucune source sélectionnée
+                    </span>
+
+                </div>
+
+                <div class="detail-item"
+                     th:if="${rapport.dateResultat != null}">
+
+                    <span class="detail-label">
+                        Date du résultat
+                    </span>
+
+                    <span class="detail-value"
+                          th:text="${#temporals.format(
+                                    rapport.dateResultat,
+                                    'dd/MM/yyyy HH:mm'
+                                  )}">
+                        Date du résultat
+                    </span>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Traitement DSI -->
+
+        <section class="content-card">
+
+            <div class="section-heading">
+
+                <div>
+
+                    <h2>Traitement de la demande</h2>
+
+                    <p th:if="${rapport.statut == 'SOUMIS'}">
+                        Cette demande n’a pas encore été prise en charge.
+                    </p>
+
+                    <p th:if="${rapport.statut == 'EN_COURS'}">
+                        Cette demande est actuellement en cours de traitement.
+                    </p>
+
+                    <p th:if="${rapport.statut == 'DISPONIBLE'}">
+                        Le résultat de cette demande est disponible.
+                    </p>
+
+                    <p th:if="${rapport.statut == 'REJETE'}">
+                        Cette demande a été rejetée.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <!-- Prendre en charge -->
+
+            <form th:if="${rapport.statut == 'SOUMIS'}"
+                  th:action="@{/admin/rapports/{id}/prendre-en-charge(
+                        id=${rapport.idRapport}
+                  )}"
+                  method="post">
+
+                <button type="submit"
+                        class="button-primary">
+                    Prendre en charge
+                </button>
+
+            </form>
+
+            <div th:if="${rapport.statut == 'EN_COURS'}"
+                 class="alert alert-success">
+
+                Cette demande a été prise en charge par la DSI.
+
+            </div>
+
+            <!-- Formulaire de configuration -->
+
+            <form th:if="${rapport.statut == 'EN_COURS'}"
+                  th:action="@{/admin/rapports/{id}/configuration(
+                        id=${rapport.idRapport}
+                  )}"
+                  method="post"
+                  class="rapport-form">
+
+                <!-- Source -->
+
+                <div class="form-group">
+
+                    <label for="idSource">
+                        Source de données
+                    </label>
+
+                    <div class="source-selection-row">
+
+                        <select id="idSource"
+                                name="idSource">
+
+                            <option value="">
+                                Sélectionnez une source
+                            </option>
+
+                            <option th:each="source : ${sources}"
+                                    th:value="${source.idSource}"
+                                    th:text="${source.nomSource
+                            + ' - '
+                            + source.typeSgbd}"
+                                    th:selected="${testedSourceId != null
+                            ? testedSourceId == source.idSource
+                            : rapport.sourceDonnees != null
+                              and rapport.sourceDonnees.idSource
+                                  == source.idSource}">
+                                Source de données
+                            </option>
+
+                        </select>
+
+                        <button type="submit"
+                                class="button-secondary source-test-button"
+                                th:formaction="@{/admin/rapports/{id}/tester-connexion(
+                    id=${rapport.idRapport}
+                )}"
+                                formmethod="post"
+                                formnovalidate>
+                            Tester la connexion
+                        </button>
+
+                    </div>
+
+                    <!-- Connexion réussie -->
+
+                    <div th:if="${connectionSuccessMessage}"
+                         class="source-connection-message
+                source-connection-success">
+
+        <span class="connection-indicator">
+            ✓
+        </span>
+
+                        <span th:text="${connectionSuccessMessage}">
+            Connexion réussie.
+        </span>
+
+                    </div>
+
+                    <!-- Erreur de connexion ou source non sélectionnée -->
+
+                    <div th:if="${connectionErrorMessage}"
+                         class="source-connection-message
+                source-connection-error">
+
+        <span class="connection-indicator">
+            !
+        </span>
+
+                        <span th:text="${connectionErrorMessage}">
+            Veuillez sélectionner une source avant de tester la connexion.
+        </span>
+
+                    </div>
+
+                    <small class="form-help">
+                        Testez la connexion avant d’écrire ou d’exécuter
+                        la requête SQL.
+                    </small>
+
+                </div>
+
+                <!-- Requête SQL -->
+
+                <div class="form-group">
+
+                    <label for="requeteSql">
+                        Requête SQL
+                    </label>
+
+                    <textarea id="requeteSql"
+                              name="requeteSql"
+                              required
+                              th:text="${rapport.requeteSql}"
+                              placeholder="Exemple : SELECT * FROM RH.ABSENCE">
+                    </textarea>
+
+                    <small class="form-help">
+                        Écrivez uniquement une requête de lecture SELECT.
+                    </small>
+
+                </div>
+
+                <!-- Classement DSI -->
+
+                <div class="form-section"
+                     id="classementMenuDsi">
+
+                    <div class="form-section-header">
+
+                        <h2>
+                            Classement dans mes menus DSI
+                        </h2>
+
+                        <p>
+                            Le menu et le sous-menu seront créés uniquement
+                            si la requête s’exécute correctement.
+                        </p>
+
+                    </div>
+
+                    <div class="choice-cards">
+
+                        <!-- Menu existant -->
+
+                        <label class="choice-card">
+
+                            <input type="radio"
+                                   name="modeMenu"
+                                   value="EXISTANT"
+                                   class="mode-menu-dsi"
+                                   th:disabled="${menusDsi == null
+                                                or #lists.isEmpty(menusDsi)}"
+                                   th:checked="${menusDsi != null
+                                               and !#lists.isEmpty(menusDsi)}">
+
+                            <span>
+
+                                <strong>
+                                    Menu existant
+                                </strong>
+
+                                <small>
+                                    Classer le rapport dans l’un de mes menus.
+                                </small>
+
+                            </span>
+
+                        </label>
+
+                        <!-- Nouveau menu -->
+
+                        <label class="choice-card">
+
+                            <input type="radio"
+                                   name="modeMenu"
+                                   value="NOUVEAU"
+                                   class="mode-menu-dsi"
+                                   th:checked="${menusDsi == null
+                                               or #lists.isEmpty(menusDsi)}">
+
+                            <span>
+
+                                <strong>
+                                    Nouveau menu
+                                </strong>
+
+                                <small>
+                                    Créer un nouveau menu personnel DSI.
+                                </small>
+
+                            </span>
+
+                        </label>
+
+                    </div>
+
+                    <!-- Bloc menu existant -->
+
+                    <div id="blocMenuExistantDsi"
+                         class="form-group"
+                         th:if="${menusDsi != null
+                                 and !#lists.isEmpty(menusDsi)}">
+
+                        <label for="idMenu">
+                            Menu DSI existant
+                        </label>
+
+                        <select id="idMenu"
+                                name="idMenu">
+
+                            <option value="">
+                                Sélectionnez un menu existant
+                            </option>
+
+                            <option th:each="menu : ${menusDsi}"
+                                    th:value="${menu.idMenu}"
+                                    th:text="${menu.libelleMenu}">
+                                Menu DSI
+                            </option>
+
+                        </select>
+
+                        <small class="form-help">
+                            Choisissez le menu dans lequel
+                            le rapport sera classé.
+                        </small>
+
+                    </div>
+
+                    <!-- Bloc nouveau menu -->
+
+                    <div id="blocNouveauMenuDsi"
+                         class="form-group">
+
+                        <label for="nouveauLibelleMenu">
+                            Nom du nouveau menu
+                        </label>
+
+                        <input type="text"
+                               id="nouveauLibelleMenu"
+                               name="nouveauLibelleMenu"
+                               maxlength="150"
+                               placeholder="Exemple : Ressources humaines">
+
+                        <small class="form-help">
+                            Ce menu sera visible uniquement
+                            dans votre espace DSI.
+                        </small>
+
+                    </div>
+
+                    <!-- Sous-menu toujours visible -->
+
+                    <div class="form-group">
+
+                        <label for="libelleSousMenu">
+                            Nom du sous-menu
+                        </label>
+
+                        <input type="text"
+                               id="libelleSousMenu"
+                               name="libelleSousMenu"
+                               maxlength="150"
+                               required
+                               placeholder="Exemple : Absences mensuelles">
+
+                        <small class="form-help">
+                            Le sous-menu pointera vers ce rapport
+                            après une exécution réussie.
+                        </small>
+
+                    </div>
+
+                </div>
+
+                <!-- Boutons -->
+
+                <div class="form-actions">
+
+                    <button type="submit"
+                            class="button-secondary">
+                        Enregistrer la configuration
+                    </button>
+
+                    <button type="submit"
+                            class="button-primary"
+                            th:formaction="@{/admin/rapports/{id}/executer(
+                                id=${rapport.idRapport}
+                            )}"
+                            formmethod="post">
+                        Exécuter et classer le rapport
+                    </button>
+
+                </div>
+
+            </form>
+
+            <div th:if="${rapport.statut == 'DISPONIBLE'}"
+                 class="alert alert-success">
+
+                Le rapport a été préparé et son résultat est disponible.
+
+            </div>
+
+            <div th:if="${rapport.statut == 'REJETE'}"
+                 class="alert alert-error">
+
+                Cette demande a été rejetée.
+
+            </div>
+
+        </section>
+
+        <!-- Configuration exécutée -->
+
+        <section class="content-card"
+                 th:if="${rapport.statut == 'DISPONIBLE'}">
+
+            <div class="section-heading">
+
+                <div>
+
+                    <h2>Configuration exécutée</h2>
+
+                    <p>
+                        Source et requête utilisées pour produire ce résultat.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="detail-grid">
+
+                <div class="detail-item">
+
+                    <span class="detail-label">
+                        Source de données
+                    </span>
+
+                    <span class="detail-value"
+                          th:text="${rapport.sourceDonnees != null
+                                  ? rapport.sourceDonnees.nomSource
+                                  : '-'}">
+                        Source
+                    </span>
+
+                </div>
+
+                <div class="detail-item">
+
+                    <span class="detail-label">
+                        Type de SGBD
+                    </span>
+
+                    <span class="detail-value"
+                          th:text="${rapport.sourceDonnees != null
+                                  ? rapport.sourceDonnees.typeSgbd
+                                  : '-'}">
+                        SGBD
+                    </span>
+
+                </div>
+
+                <div class="detail-item detail-item-full">
+
+                    <span class="detail-label">
+                        Requête SQL exécutée
+                    </span>
+
+                    <pre class="result-content"
+                         th:text="${rapport.requeteSql}">
+                        SELECT ...
+                    </pre>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Résultat -->
+
+        <section class="result-card"
+                 th:if="${rapport.statut == 'DISPONIBLE'}">
+
+            <h2>Résultat du rapport</h2>
+
+            <div th:if="${resultatLignes != null
+                         and !#lists.isEmpty(resultatLignes)}"
+                 class="table-container result-table-container">
+
+                <table class="result-table">
+
+                    <thead>
+
+                    <tr>
+
+                        <th th:each="colonne : ${resultatColonnes}"
+                            th:text="${colonne}">
+                            Colonne
+                        </th>
+
+                    </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                    <tr th:each="ligne : ${resultatLignes}">
+
+                        <td th:each="colonne : ${resultatColonnes}"
+                            th:text="${ligne.get(colonne) != null
+                                    ? ligne.get(colonne)
+                                    : '-'}">
+                            Valeur
+                        </td>
+
+                    </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div th:if="${resultatLignes == null
+                         or #lists.isEmpty(resultatLignes)}"
+                 class="empty-state">
+
+                <p>
+                    La requête a été exécutée,
+                    mais elle n’a retourné aucune ligne.
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script th:src="@{/js/dashboard.js}"></script>
+
+</body>
+</html>

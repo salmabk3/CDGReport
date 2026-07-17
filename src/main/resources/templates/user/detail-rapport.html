@@ -49,6 +49,16 @@
 
         </header>
 
+        <div th:if="${successMessage}"
+             class="alert alert-success"
+             th:text="${successMessage}">
+        </div>
+
+        <div th:if="${errorMessage}"
+             class="alert alert-error"
+             th:text="${errorMessage}">
+        </div>
+
         <section class="rapport-details">
 
             <div class="detail-grid">
@@ -131,12 +141,22 @@
                         Traité par
                     </span>
 
-                    <span th:if="${rapport.traitant != null}"
+                    <span th:if="${rapport.traitant != null
+                                 and rapport.traitant.prenom != null
+                                 and rapport.traitant.nom != null}"
                           class="detail-value"
                           th:text="${rapport.traitant.prenom
                                 + ' '
                                 + rapport.traitant.nom}">
                         Nom du traitant
+                    </span>
+
+                    <span th:if="${rapport.traitant != null
+                                 and (rapport.traitant.prenom == null
+                                      or rapport.traitant.nom == null)}"
+                          class="detail-value"
+                          th:text="${rapport.traitant.usernameAd}">
+                        Utilisateur DSI
                     </span>
 
                     <span th:if="${rapport.traitant == null}"
@@ -145,7 +165,6 @@
                     </span>
 
                 </div>
-
 
                 <div class="detail-item"
                      th:if="${rapport.dateResultat != null}">
@@ -168,20 +187,66 @@
 
         </section>
 
+        <!-- Résultat disponible -->
+
         <section class="result-card"
-                 th:if="${rapport.resultatDonnees != null
-                         and !#strings.isEmpty(rapport.resultatDonnees)}">
+                 th:if="${rapport.statut == 'DISPONIBLE'}">
 
             <h2>Résultat du rapport</h2>
 
-            <pre class="result-content"
-                 th:text="${rapport.resultatDonnees}">Résultat</pre>
+            <div th:if="${resultatLignes != null
+                         and !#lists.isEmpty(resultatLignes)}"
+                 class="table-container result-table-container">
+
+                <table class="result-table">
+
+                    <thead>
+
+                    <tr>
+                        <th th:each="colonne : ${resultatColonnes}"
+                            th:text="${colonne}">
+                            Colonne
+                        </th>
+                    </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                    <tr th:each="ligne : ${resultatLignes}">
+
+                        <td th:each="colonne : ${resultatColonnes}"
+                            th:text="${ligne.get(colonne) != null
+                                    ? ligne.get(colonne)
+                                    : '-'}">
+                            Valeur
+                        </td>
+
+                    </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div th:if="${resultatLignes == null
+                         or #lists.isEmpty(resultatLignes)}"
+                 class="empty-state">
+
+                <p>
+                    La requête a été exécutée,
+                    mais elle n’a retourné aucune ligne.
+                </p>
+
+            </div>
 
         </section>
 
+        <!-- Résultat pas encore disponible -->
+
         <section class="result-card"
-                 th:if="${rapport.resultatDonnees == null
-                         or #strings.isEmpty(rapport.resultatDonnees)}">
+                 th:if="${rapport.statut != 'DISPONIBLE'}">
 
             <h2>Résultat du rapport</h2>
 

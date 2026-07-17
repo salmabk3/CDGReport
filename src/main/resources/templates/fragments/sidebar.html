@@ -13,39 +13,73 @@
 
     <nav class="sidebar-navigation">
 
+        <!-- Tableau de bord commun -->
+
         <a th:href="@{/dashboard}"
            class="sidebar-link">
 
-            <span class="sidebar-icon">⌂</span>
-            <span>Tableau de bord</span>
+            <span class="sidebar-icon">
+                ⌂
+            </span>
+
+            <span>
+                Tableau de bord
+            </span>
 
         </a>
 
-        <a th:href="@{/user/rapports/nouveau}"
+        <!-- =========================
+             LIENS EMPLOYÉ UNIQUEMENT
+             ========================= -->
+
+        <a th:if="${!utilisateurDsi}"
+           th:href="@{/user/rapports/nouveau}"
            class="sidebar-link">
 
-            <span class="sidebar-icon">＋</span>
-            <span>Nouvelle demande</span>
+            <span class="sidebar-icon">
+                ＋
+            </span>
+
+            <span>
+                Nouvelle demande
+            </span>
 
         </a>
 
-        <a th:href="@{/user/rapports}"
+        <a th:if="${!utilisateurDsi}"
+           th:href="@{/user/rapports}"
            class="sidebar-link">
 
-            <span class="sidebar-icon">≡</span>
-            <span>Mes demandes</span>
+            <span class="sidebar-icon">
+                ≡
+            </span>
+
+            <span>
+                Mes demandes
+            </span>
 
         </a>
 
         <div class="sidebar-separator"></div>
 
+        <!-- =========================
+             MENUS PERSONNELS
+             ========================= -->
+
         <div class="sidebar-section-header">
 
-            <p class="sidebar-section-title">
+            <p class="sidebar-section-title"
+               th:text="${utilisateurDsi
+                        ? 'Mes rapports DSI'
+                        : 'Mes rapports'}">
+
                 Mes rapports
+
             </p>
 
         </div>
+
+        <!-- Aucun menu -->
 
         <p th:if="${navigationMenus == null
                    or #lists.isEmpty(navigationMenus)}"
@@ -55,17 +89,22 @@
 
         </p>
 
+        <!-- Liste des menus -->
+
         <div th:if="${navigationMenus != null}"
              th:each="menu : ${navigationMenus}"
              class="sidebar-menu open">
 
             <button type="button"
                     class="sidebar-menu-button"
-                    th:attr="aria-label=${'Ouvrir le menu ' + menu.libelleMenu}">
+                    th:attr="aria-label=${'Ouvrir le menu '
+                        + menu.libelleMenu}">
 
                 <span class="menu-name"
                       th:text="${menu.libelleMenu}">
+
                     Nom du menu
+
                 </span>
 
                 <span class="menu-arrow">
@@ -73,6 +112,8 @@
                 </span>
 
             </button>
+
+            <!-- Sous-menus -->
 
             <ul class="sidebar-submenus">
 
@@ -87,15 +128,20 @@
                 <li th:if="${menu.sousMenus != null}"
                     th:each="sousMenu : ${menu.sousMenus}">
 
-                    <a th:href="@{/user/rapports/{id}(
-                            id=${sousMenu.rapport.idRapport}
-                        )}"
+                    <a th:if="${sousMenu.rapport != null}"
+                       th:href="${utilisateurDsi
+                            ? '/admin/rapports/'
+                                + sousMenu.rapport.idRapport
+                            : '/user/rapports/'
+                                + sousMenu.rapport.idRapport}"
                        th:title="${sousMenu.libelleSousMenu}">
 
                         <span class="submenu-dot"></span>
 
                         <span th:text="${sousMenu.libelleSousMenu}">
+
                             Nom du sous-menu
+
                         </span>
 
                     </a>

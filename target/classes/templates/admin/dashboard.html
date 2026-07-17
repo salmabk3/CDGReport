@@ -24,6 +24,8 @@
 
     <main class="main-content">
 
+        <!-- Zone de bienvenue -->
+
         <section class="welcome-section admin-welcome">
 
             <div>
@@ -34,11 +36,14 @@
 
                 <h1>
                     Bonjour
-                    <span th:text="${user.prenom}">
+
+                    <span th:if="${user != null}"
+                          th:text="${user.prenom}">
                         Prénom
                     </span>
 
-                    <span th:text="${user.nom}">
+                    <span th:if="${user != null}"
+                          th:text="${user.nom}">
                         Nom
                     </span>
                 </h1>
@@ -56,80 +61,11 @@
 
         </section>
 
-        <section class="information-card">
-
-            <div class="section-heading">
-
-                <div>
-                    <h2>Informations du compte</h2>
-
-                    <p>
-                        Informations de votre profil DSI.
-                    </p>
-                </div>
-
-                <a th:href="@{/profile}"
-                   class="secondary-link">
-                    Voir mon profil
-                </a>
-
-            </div>
-
-            <div class="information-grid">
-
-                <div class="information-item">
-
-                    <span class="information-label">
-                        Nom d'utilisateur
-                    </span>
-
-                    <strong th:text="${user.usernameAd}">
-                        test.admin
-                    </strong>
-
-                </div>
-
-                <div class="information-item">
-
-                    <span class="information-label">
-                        Email
-                    </span>
-
-                    <strong th:text="${user.email}">
-                        test.admin@mycompany.local
-                    </strong>
-
-                </div>
-
-                <div class="information-item">
-
-                    <span class="information-label">
-                        Type
-                    </span>
-
-                    <strong th:text="${user.typeUtilisateur}">
-                        DSI
-                    </strong>
-
-                </div>
-
-                <div class="information-item">
-
-                    <span class="information-label">
-                        Service
-                    </span>
-
-                    <strong th:text="${user.idService}">
-                        -
-                    </strong>
-
-                </div>
-
-            </div>
-
-        </section>
+        <!-- Cartes du tableau de bord -->
 
         <section class="dashboard-cards">
+
+            <!-- Demandes en attente -->
 
             <article class="dashboard-card">
 
@@ -144,12 +80,14 @@
                     par les employés.
                 </p>
 
-                <a href="#"
-                   class="card-link disabled-link">
-                    Bientôt disponible
+                <a th:href="@{/admin/rapports}"
+                   class="card-link">
+                    Voir les demandes
                 </a>
 
             </article>
+
+            <!-- Demandes prises en charge -->
 
             <article class="dashboard-card">
 
@@ -160,16 +98,18 @@
                 <h2>Demandes prises en charge</h2>
 
                 <p>
-                    Suivez les demandes actuellement traitées
-                    par la DSI.
+                    Suivez les demandes actuellement en cours
+                    de traitement par la DSI.
                 </p>
 
-                <a href="#"
-                   class="card-link disabled-link">
-                    Bientôt disponible
+                <a th:href="@{/admin/rapports}"
+                   class="card-link">
+                    Consulter les traitements
                 </a>
 
             </article>
+
+            <!-- Sources de données -->
 
             <article class="dashboard-card">
 
@@ -191,25 +131,7 @@
 
             </article>
 
-            <article class="dashboard-card">
-
-                <div class="card-icon">
-                    +
-                </div>
-
-                <h2>Nouvelle demande</h2>
-
-                <p>
-                    Créez également une demande de rapport depuis
-                    votre espace DSI.
-                </p>
-
-                <a th:href="@{/user/rapports/nouveau}"
-                   class="card-link">
-                    Créer une demande
-                </a>
-
-            </article>
+            <!-- Gestion des rapports -->
 
             <article class="dashboard-card">
 
@@ -220,16 +142,18 @@
                 <h2>Gestion des rapports</h2>
 
                 <p>
-                    Créez les requêtes, exécutez-les et publiez
-                    leurs résultats.
+                    Configurez les sources, écrivez les requêtes
+                    et publiez les résultats des rapports.
                 </p>
 
-                <a href="#"
-                   class="card-link disabled-link">
-                    Bientôt disponible
+                <a th:href="@{/admin/rapports}"
+                   class="card-link">
+                    Gérer les rapports
                 </a>
 
             </article>
+
+            <!-- Historique -->
 
             <article class="dashboard-card">
 
@@ -240,12 +164,13 @@
                 <h2>Historique</h2>
 
                 <p>
-                    Consultez l’historique des traitements et
-                    des exécutions.
+                    Consultez l’historique des rapports traités
+                    et des exécutions réalisées.
                 </p>
 
                 <a href="#"
-                   class="card-link disabled-link">
+                   class="card-link disabled-link"
+                   aria-disabled="true">
                     Bientôt disponible
                 </a>
 

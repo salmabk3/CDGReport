@@ -15,6 +15,12 @@ public interface RapportRepository
             AppUser demandeur
     );
 
+    List<Rapport> findAllByOrderByDateDemandeDesc();
+
+    List<Rapport> findByStatutOrderByDateDemandeAsc(
+            String statut
+    );
+
     @EntityGraph(attributePaths = {
             "demandeur",
             "traitant",
@@ -23,4 +29,5 @@ public interface RapportRepository
     Optional<Rapport> findDetailByIdRapport(
             Long idRapport
     );
+
 }
