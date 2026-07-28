@@ -38,6 +38,18 @@ public class SecurityConfig {
                                 "/images/**"
                         ).permitAll()
 
+                        .requestMatchers("/admin/**")
+                        .hasAuthority("APP_ADMINS")
+
+                        .requestMatchers(
+                                "/user/**",
+                                "/rapports/*/export/**"
+                        )
+                        .hasAnyAuthority(
+                                "APP_USERS",
+                                "APP_ADMINS"
+                        )
+
                         // Tableau de bord DSI
                         .requestMatchers("/admin/**")
                         .hasAuthority("APP_ADMINS")

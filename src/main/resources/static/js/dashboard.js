@@ -185,3 +185,26 @@ document.addEventListener("DOMContentLoaded", function () {
         mettreAJourModeMenuDsi();
     }
 });
+/* =========================
+   FERMETURE DU MENU EXPORT
+   ========================= */
+document.addEventListener("click", function (event) {
+
+    const menusExport =
+        document.querySelectorAll(".export-menu");
+
+    menusExport.forEach(function (menu) {
+
+        /*
+         * Si le menu est ouvert et que le clic
+         * a eu lieu en dehors du menu,
+         * on le ferme.
+         */
+        if (
+            menu.open
+            && !menu.contains(event.target)
+        ) {
+            menu.removeAttribute("open");
+        }
+    });
+});

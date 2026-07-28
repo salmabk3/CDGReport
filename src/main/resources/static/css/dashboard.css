@@ -1424,3 +1424,132 @@ td a:hover {
 .result-table tbody tr:hover {
     background: var(--primary-light);
 }
+.result-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.result-header h2 {
+    margin: 0;
+}
+
+/* =========================
+   MENU D'EXPORT
+   ========================= */
+
+.export-dropdown {
+    position: relative;
+    flex-shrink: 0;
+}
+
+.export-menu {
+    position: relative;
+}
+
+.export-menu summary {
+    list-style: none;
+}
+
+.export-menu summary::-webkit-details-marker {
+    display: none;
+}
+
+.export-menu-button {
+    min-width: 125px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+}
+
+.export-arrow {
+    font-size: 12px;
+    transition: transform 0.2s;
+}
+
+.export-menu[open] .export-arrow {
+    transform: rotate(180deg);
+}
+
+.export-menu-options {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 20;
+
+    width: 285px;
+    padding: 7px;
+
+    border: 1px solid var(--border);
+    border-radius: 12px;
+
+    background: white;
+
+    box-shadow:
+            0 14px 35px rgba(16, 24, 40, 0.16);
+}
+
+.export-menu-options a {
+    padding: 11px 12px;
+
+    border-radius: 8px;
+
+    color: var(--text);
+    text-decoration: none;
+
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+
+    font-size: 12px;
+
+    transition:
+            background 0.2s,
+            color 0.2s;
+}
+
+.export-menu-options a:hover {
+    background: var(--primary-light);
+    color: var(--primary-dark);
+}
+
+.export-format {
+    padding: 6px 7px;
+
+    border-radius: 6px;
+
+    background: #f2f4f7;
+    color: var(--primary-dark);
+
+    font-size: 11px;
+    font-weight: 800;
+    text-align: center;
+}
+
+@media (max-width: 700px) {
+
+    .result-header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .export-dropdown {
+        width: 100%;
+    }
+
+    .export-menu-button {
+        width: 100%;
+    }
+
+    .export-menu-options {
+        right: auto;
+        left: 0;
+
+        width: 100%;
+    }
+}

@@ -270,8 +270,6 @@
 
             </div>
 
-            <!-- Prendre en charge -->
-
             <form th:if="${rapport.statut == 'SOUMIS'}"
                   th:action="@{/admin/rapports/{id}/prendre-en-charge(
                         id=${rapport.idRapport}
@@ -287,12 +285,8 @@
 
             <div th:if="${rapport.statut == 'EN_COURS'}"
                  class="alert alert-success">
-
                 Cette demande a été prise en charge par la DSI.
-
             </div>
-
-            <!-- Formulaire de configuration -->
 
             <form th:if="${rapport.statut == 'EN_COURS'}"
                   th:action="@{/admin/rapports/{id}/configuration(
@@ -300,8 +294,6 @@
                   )}"
                   method="post"
                   class="rapport-form">
-
-                <!-- Source -->
 
                 <div class="form-group">
 
@@ -321,13 +313,13 @@
                             <option th:each="source : ${sources}"
                                     th:value="${source.idSource}"
                                     th:text="${source.nomSource
-                            + ' - '
-                            + source.typeSgbd}"
+                                              + ' - '
+                                              + source.typeSgbd}"
                                     th:selected="${testedSourceId != null
-                            ? testedSourceId == source.idSource
-                            : rapport.sourceDonnees != null
-                              and rapport.sourceDonnees.idSource
-                                  == source.idSource}">
+                                        ? testedSourceId == source.idSource
+                                        : rapport.sourceDonnees != null
+                                          and rapport.sourceDonnees.idSource
+                                              == source.idSource}">
                                 Source de données
                             </option>
 
@@ -336,8 +328,8 @@
                         <button type="submit"
                                 class="button-secondary source-test-button"
                                 th:formaction="@{/admin/rapports/{id}/tester-connexion(
-                    id=${rapport.idRapport}
-                )}"
+                                    id=${rapport.idRapport}
+                                )}"
                                 formmethod="post"
                                 formnovalidate>
                             Tester la connexion
@@ -345,35 +337,26 @@
 
                     </div>
 
-                    <!-- Connexion réussie -->
-
                     <div th:if="${connectionSuccessMessage}"
-                         class="source-connection-message
-                source-connection-success">
+                         class="source-connection-message source-connection-success">
 
-        <span class="connection-indicator">
-            ✓
-        </span>
+                        <span class="connection-indicator">✓</span>
 
                         <span th:text="${connectionSuccessMessage}">
-            Connexion réussie.
-        </span>
+                            Connexion réussie.
+                        </span>
 
                     </div>
 
-                    <!-- Erreur de connexion ou source non sélectionnée -->
-
                     <div th:if="${connectionErrorMessage}"
-                         class="source-connection-message
-                source-connection-error">
+                         class="source-connection-message source-connection-error">
 
-        <span class="connection-indicator">
-            !
-        </span>
+                        <span class="connection-indicator">!</span>
 
                         <span th:text="${connectionErrorMessage}">
-            Veuillez sélectionner une source avant de tester la connexion.
-        </span>
+                            Veuillez sélectionner une source avant de tester
+                            la connexion.
+                        </span>
 
                     </div>
 
@@ -383,8 +366,6 @@
                     </small>
 
                 </div>
-
-                <!-- Requête SQL -->
 
                 <div class="form-group">
 
@@ -396,16 +377,13 @@
                               name="requeteSql"
                               required
                               th:text="${rapport.requeteSql}"
-                              placeholder="Exemple : SELECT * FROM RH.ABSENCE">
-                    </textarea>
+                              placeholder="Exemple : SELECT * FROM RH.ABSENCE"></textarea>
 
                     <small class="form-help">
                         Écrivez uniquement une requête de lecture SELECT.
                     </small>
 
                 </div>
-
-                <!-- Classement DSI -->
 
                 <div class="form-section"
                      id="classementMenuDsi">
@@ -425,8 +403,6 @@
 
                     <div class="choice-cards">
 
-                        <!-- Menu existant -->
-
                         <label class="choice-card">
 
                             <input type="radio"
@@ -439,20 +415,14 @@
                                                and !#lists.isEmpty(menusDsi)}">
 
                             <span>
-
-                                <strong>
-                                    Menu existant
-                                </strong>
+                                <strong>Menu existant</strong>
 
                                 <small>
                                     Classer le rapport dans l’un de mes menus.
                                 </small>
-
                             </span>
 
                         </label>
-
-                        <!-- Nouveau menu -->
 
                         <label class="choice-card">
 
@@ -464,22 +434,16 @@
                                                or #lists.isEmpty(menusDsi)}">
 
                             <span>
-
-                                <strong>
-                                    Nouveau menu
-                                </strong>
+                                <strong>Nouveau menu</strong>
 
                                 <small>
                                     Créer un nouveau menu personnel DSI.
                                 </small>
-
                             </span>
 
                         </label>
 
                     </div>
-
-                    <!-- Bloc menu existant -->
 
                     <div id="blocMenuExistantDsi"
                          class="form-group"
@@ -512,8 +476,6 @@
 
                     </div>
 
-                    <!-- Bloc nouveau menu -->
-
                     <div id="blocNouveauMenuDsi"
                          class="form-group">
 
@@ -533,8 +495,6 @@
                         </small>
 
                     </div>
-
-                    <!-- Sous-menu toujours visible -->
 
                     <div class="form-group">
 
@@ -558,8 +518,6 @@
 
                 </div>
 
-                <!-- Boutons -->
-
                 <div class="form-actions">
 
                     <button type="submit"
@@ -582,16 +540,12 @@
 
             <div th:if="${rapport.statut == 'DISPONIBLE'}"
                  class="alert alert-success">
-
                 Le rapport a été préparé et son résultat est disponible.
-
             </div>
 
             <div th:if="${rapport.statut == 'REJETE'}"
                  class="alert alert-error">
-
                 Cette demande a été rejetée.
-
             </div>
 
         </section>
@@ -654,9 +608,7 @@
                     </span>
 
                     <pre class="result-content"
-                         th:text="${rapport.requeteSql}">
-                        SELECT ...
-                    </pre>
+                         th:text="${rapport.requeteSql}">SELECT ...</pre>
 
                 </div>
 
@@ -669,7 +621,60 @@
         <section class="result-card"
                  th:if="${rapport.statut == 'DISPONIBLE'}">
 
-            <h2>Résultat du rapport</h2>
+            <div class="result-header">
+
+                <h2>
+                    Résultat du rapport
+                </h2>
+
+                <div class="export-dropdown">
+
+                    <details class="export-menu">
+
+                        <summary class="button-primary export-menu-button">
+                            Exporter
+                            <span class="export-arrow">▾</span>
+                        </summary>
+
+                        <div class="export-menu-options">
+
+                            <a th:href="@{/rapports/{id}/export/csv(
+                    id=${rapport.idRapport}
+               )}">
+                                <span class="export-format">CSV</span>
+
+                                <span>
+                    Données séparées par colonnes
+                </span>
+                            </a>
+
+                            <a th:href="@{/rapports/{id}/export/excel(
+                    id=${rapport.idRapport}
+               )}">
+                                <span class="export-format">XLSX</span>
+
+                                <span>
+                    Fichier Microsoft Excel
+                </span>
+                            </a>
+
+                            <a th:href="@{/rapports/{id}/export/pdf(
+                    id=${rapport.idRapport}
+               )}">
+                                <span class="export-format">PDF</span>
+
+                                <span>
+                    Document prêt à imprimer
+                </span>
+                            </a>
+
+                        </div>
+
+                    </details>
+
+                </div>
+
+            </div>
 
             <div th:if="${resultatLignes != null
                          and !#lists.isEmpty(resultatLignes)}"

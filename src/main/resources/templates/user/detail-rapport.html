@@ -192,7 +192,60 @@
         <section class="result-card"
                  th:if="${rapport.statut == 'DISPONIBLE'}">
 
-            <h2>Résultat du rapport</h2>
+            <div class="result-header">
+
+                <h2>
+                    Résultat du rapport
+                </h2>
+
+                <div class="export-dropdown">
+
+                    <details class="export-menu">
+
+                        <summary class="button-primary export-menu-button">
+                            Exporter
+                            <span class="export-arrow">▾</span>
+                        </summary>
+
+                        <div class="export-menu-options">
+
+                            <a th:href="@{/rapports/{id}/export/csv(
+                    id=${rapport.idRapport}
+               )}">
+                                <span class="export-format">CSV</span>
+
+                                <span>
+                    Données séparées par colonnes
+                </span>
+                            </a>
+
+                            <a th:href="@{/rapports/{id}/export/excel(
+                    id=${rapport.idRapport}
+               )}">
+                                <span class="export-format">XLSX</span>
+
+                                <span>
+                    Fichier Microsoft Excel
+                </span>
+                            </a>
+
+                            <a th:href="@{/rapports/{id}/export/pdf(
+                    id=${rapport.idRapport}
+               )}">
+                                <span class="export-format">PDF</span>
+
+                                <span>
+                    Document prêt à imprimer
+                </span>
+                            </a>
+
+                        </div>
+
+                    </details>
+
+                </div>
+
+            </div>
 
             <div th:if="${resultatLignes != null
                          and !#lists.isEmpty(resultatLignes)}"
@@ -203,10 +256,12 @@
                     <thead>
 
                     <tr>
+
                         <th th:each="colonne : ${resultatColonnes}"
                             th:text="${colonne}">
                             Colonne
                         </th>
+
                     </tr>
 
                     </thead>
@@ -248,7 +303,9 @@
         <section class="result-card"
                  th:if="${rapport.statut != 'DISPONIBLE'}">
 
-            <h2>Résultat du rapport</h2>
+            <h2>
+                Résultat du rapport
+            </h2>
 
             <div class="empty-state">
 

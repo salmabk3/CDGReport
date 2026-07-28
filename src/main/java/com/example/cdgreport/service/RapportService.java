@@ -321,4 +321,49 @@ public class RapportService {
 
         return username;
     }
+
+
+    /*methode pour autoriser l'export seulement pour employé qui a demandé export
+    * et pour DSI qui a traité*/
+    @Transactional(readOnly = true)
+    public Rapport trouverRapportExportable(
+            Long idRapport,
+            String usernameConnecte
+    ) {
+        Rapport rapport = rapportRepository
+                .findById(idRapport)
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Rapport introuvable."
+                        )
+                );
+
+        if (!"DISPONIBLE".equals(rapport.getStatut())) {
+            throw new IllegalStateException(
+                    "Seul un rapport disponible peut être exporté."
+            );
+        }
+
+        boolean estDemandeur =
+                rapport.getDemandeur() != null
+                        && usernameConnecte.equalsIgnoreCase(
+                        rapport.getDemandeur()
+                                .getUsernameAd()
+                );
+
+        boolean estTraitant =
+                rapport.getTraitant() != null
+                        && usernameConnecte.equalsIgnoreCase(
+                        rapport.getTraitant()
+                                .getUsernameAd()
+                );
+
+        if (!estDemandeur && !estTraitant) {
+            throw new SecurityException(
+                    "Vous n'êtes pas autorisé à exporter ce rapport."
+            );
+        }
+
+        return rapport;
+    }
 }
