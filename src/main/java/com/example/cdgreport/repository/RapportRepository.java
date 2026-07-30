@@ -20,6 +20,9 @@ public interface RapportRepository
     List<Rapport> findByStatutOrderByDateDemandeAsc(
             String statut
     );
+    List<Rapport> findByStatutOrderByDateResultatDesc(
+            String statut
+    );
 
     @EntityGraph(attributePaths = {
             "demandeur",

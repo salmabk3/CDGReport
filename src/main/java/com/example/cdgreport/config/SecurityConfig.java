@@ -23,11 +23,14 @@ public class SecurityConfig {
     ) throws Exception {
 
         return http
-                .authenticationProvider(authenticationProvider)
+
+                .authenticationProvider(
+                        authenticationProvider
+                )
 
                 .authorizeHttpRequests(authorize -> authorize
 
-                        // Ressources publiques
+                        // Pages et ressources publiques
                         .requestMatchers(
                                 "/public/**",
                                 "/login",
@@ -36,13 +39,17 @@ public class SecurityConfig {
                                 "/css/**",
                                 "/js/**",
                                 "/images/**"
-                        ).permitAll()
+                        )
+                        .permitAll()
 
+                        // Pages réservées à la DSI
                         .requestMatchers("/admin/**")
                         .hasAuthority("APP_ADMINS")
 
+                        // Pages accessibles aux employés et à la DSI
                         .requestMatchers(
                                 "/user/**",
+                                "/messagerie/**",
                                 "/rapports/*/export/**"
                         )
                         .hasAnyAuthority(
@@ -50,44 +57,49 @@ public class SecurityConfig {
                                 "APP_ADMINS"
                         )
 
-                        // Tableau de bord DSI
-                        .requestMatchers("/admin/**")
-                        .hasAuthority("APP_ADMINS")
-
-                        // Tableau de bord employé
-                        .requestMatchers("/user/**")
-                        .hasAnyAuthority(
-                                "APP_USERS",
-                                "APP_ADMINS"
-                        )
-
-                        // Toutes les autres pages nécessitent une connexion
+                        // Toutes les autres pages exigent
+                        // simplement une authentification
                         .anyRequest()
                         .authenticated()
                 )
 
                 .formLogin(form -> form
+
                         .loginPage("/login")
+
                         .loginProcessingUrl("/login")
 
-                        // Redirection vers un contrôleur qui choisit
-                        // le dashboard selon le rôle
-                        .defaultSuccessUrl("/dashboard", true)
+                        .defaultSuccessUrl(
+                                "/dashboard",
+                                true
+                        )
 
-                        .failureUrl("/login?error=true")
+                        .failureUrl(
+                                "/login?error=true"
+                        )
+
                         .permitAll()
                 )
 
                 .logout(logout -> logout
+
                         .logoutUrl("/logout")
-                        .logoutSuccessUrl("/login?logout=true")
+
+                        .logoutSuccessUrl(
+                                "/login?logout=true"
+                        )
+
                         .invalidateHttpSession(true)
+
                         .deleteCookies("JSESSIONID")
+
                         .permitAll()
                 )
 
                 .exceptionHandling(exception -> exception
-                        .accessDeniedPage("/access-denied")
+                        .accessDeniedPage(
+                                "/access-denied"
+                        )
                 )
 
                 .build();

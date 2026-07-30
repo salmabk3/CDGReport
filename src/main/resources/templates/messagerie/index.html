@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="fr"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Messagerie - CDGReport</title>
+
+    <link rel="stylesheet"
+          th:href="@{/css/dashboard.css}">
+
+    <link rel="stylesheet"
+          th:href="@{/css/messagerie.css}">
+
+</head>
+
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}">
+</div>
+
+<div class="application-layout">
+
+    <div th:replace="~{fragments/sidebar :: sidebar}">
+    </div>
+
+    <main class="main-content">
+
+        <!-- En-tête de la page -->
+
+        <section class="messagerie-header">
+
+            <div>
+
+                <p class="page-label">
+                    Communication interne
+                </p>
+
+                <h1>
+                    Messagerie
+                </h1>
+
+                <p>
+                    Consultez vos conversations ou démarrez
+                    une nouvelle discussion.
+                </p>
+
+            </div>
+
+        </section>
+
+        <!-- Message de succès -->
+
+        <div class="alert alert-success"
+             th:if="${messageSucces}"
+             th:text="${messageSucces}">
+
+            Opération réalisée avec succès.
+
+        </div>
+
+        <!-- Message d'erreur -->
+
+        <div class="alert alert-error"
+             th:if="${messageErreur}"
+             th:text="${messageErreur}">
+
+            Une erreur est survenue.
+
+        </div>
+
+        <section class="messagerie-toolbar">
+
+            <div class="conversation-search">
+
+        <span class="search-icon">
+            ⌕
+        </span>
+
+                <input type="search"
+                       id="conversationSearch"
+                       placeholder="Rechercher une conversation..."
+                       autocomplete="off">
+
+            </div>
+
+        </section>
+
+        <section class="messagerie-grid">
+
+            <!-- Nouvelle conversation -->
+
+            <aside class="messagerie-card new-conversation-card">
+
+                <div class="card-icon">
+                    +
+                </div>
+
+                <div class="card-heading">
+
+                    <h2>
+                        Nouvelle conversation
+                    </h2>
+
+                    <p>
+                        Démarrez une discussion privée avec un utilisateur.
+                    </p>
+
+                </div>
+
+                <form th:action="@{/messagerie/conversations}"
+                      method="post"
+                      class="conversation-form">
+
+                    <label for="idUtilisateur">
+                        Destinataire
+                    </label>
+
+                    <select id="idUtilisateur"
+                            name="idUtilisateur"
+                            required>
+
+                        <option value="">
+                            Sélectionner un utilisateur
+                        </option>
+
+                        <option th:each="utilisateur : ${utilisateurs}"
+                                th:value="${utilisateur.idUtilisateur}"
+                                th:text="${utilisateur.prenom
+                            + ' '
+                            + utilisateur.nom
+                            + ' — '
+                            + utilisateur.usernameAd}">
+                            Utilisateur
+                        </option>
+
+                    </select>
+
+                    <button type="submit"
+                            class="button-primary conversation-start-button">
+
+                <span>
+                    +
+                </span>
+
+                        Démarrer la conversation
+
+                    </button>
+
+                </form>
+
+            </aside>
+
+            <!-- Conversations -->
+
+            <section class="messagerie-card conversations-card">
+
+                <div class="conversations-heading">
+
+                    <div>
+
+                        <h2>
+                            Mes conversations
+                        </h2>
+
+                        <p>
+                            Discussions récentes avec les utilisateurs.
+                        </p>
+
+                    </div>
+
+                    <span class="conversation-count"
+                          th:text="${#lists.size(conversations)}">
+                0
+            </span>
+
+                </div>
+
+                <div class="empty-state"
+                     th:if="${#lists.isEmpty(conversations)}">
+
+                    <div class="empty-icon">
+                        ✉
+                    </div>
+
+                    <h3>
+                        Aucune conversation
+                    </h3>
+
+                    <p>
+                        Sélectionnez un utilisateur pour commencer.
+                    </p>
+
+                </div>
+
+                <div class="conversation-list"
+                     id="conversationList"
+                     th:unless="${#lists.isEmpty(conversations)}">
+
+                    <a class="conversation-item"
+                       th:each="conversation : ${conversations}"
+                       th:href="@{/messagerie/conversations/{id}(
+                    id=${conversation.idConversation}
+               )}"
+                       th:attr="data-contact=${conversation.nomCompletContact}">
+
+                        <div class="conversation-avatar">
+
+                    <span th:text="${conversation.initialesContact}">
+                        TA
+                    </span>
+
+                        </div>
+
+                        <div class="conversation-information">
+
+                            <div class="conversation-main-line">
+
+                                <strong th:text="${conversation.nomCompletContact}">
+                                    Test Admin
+                                </strong>
+
+                                <time th:if="${conversation.dateDerniereActivite != null}"
+                                      th:text="${#temporals.format(
+                                    conversation.dateDerniereActivite,
+                                    'HH:mm'
+                              )}">
+                                    17:51
+                                </time>
+
+                            </div>
+
+                            <div class="conversation-secondary-line">
+
+                                <p class="conversation-preview">
+
+                            <span th:if="${conversation.dernierMessagePersonnel}"
+                                  class="message-owner">
+                                Vous :
+                            </span>
+
+                                    <span th:text="${conversation.dernierMessage}">
+                                Dernier message
+                            </span>
+
+                                </p>
+
+                                <span class="conversation-arrow">
+                            ›
+                        </span>
+
+                            </div>
+
+                        </div>
+
+                    </a>
+
+                </div>
+
+            </section>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script th:src="@{/js/messagerie.js}"
+        defer>
+</script>
+</body>
+</html>

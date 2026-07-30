@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="fr"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Conversation - CDGReport</title>
+
+    <link rel="stylesheet"
+          th:href="@{/css/dashboard.css}">
+
+    <link rel="stylesheet"
+          th:href="@{/css/messagerie.css}">
+
+</head>
+
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}">
+</div>
+
+<div class="application-layout">
+
+    <div th:replace="~{fragments/sidebar :: sidebar}">
+    </div>
+
+    <main class="main-content">
+
+        <section class="conversation-page">
+
+            <!-- =========================
+                 EN-TÊTE DE LA CONVERSATION
+                 ========================= -->
+
+            <header class="conversation-header">
+
+                <a th:href="@{/messagerie}"
+                   class="back-link"
+                   aria-label="Retour à la messagerie">
+                    ←
+                </a>
+
+                <div class="conversation-contact-avatar">
+
+                    <span th:text="${
+                        #strings.substring(
+                            autreParticipant.prenom,
+                            0,
+                            1
+                        )
+                        +
+                        #strings.substring(
+                            autreParticipant.nom,
+                            0,
+                            1
+                        )
+                    }">
+                        TA
+                    </span>
+
+                </div>
+
+                <div class="conversation-contact-information">
+
+                    <h1 th:text="${
+                        autreParticipant.prenom
+                        + ' '
+                        + autreParticipant.nom
+                    }">
+                        Test Admin
+                    </h1>
+
+                    <p>
+                        Conversation privée
+                    </p>
+
+                </div>
+
+            </header>
+
+            <!-- =========================
+                 MESSAGES D'ALERTE
+                 ========================= -->
+
+            <div class="alert alert-success"
+                 th:if="${messageSucces}"
+                 th:text="${messageSucces}">
+
+                Opération réalisée avec succès.
+
+            </div>
+
+            <div class="alert alert-error"
+                 th:if="${messageErreur}"
+                 th:text="${messageErreur}">
+
+                Une erreur est survenue.
+
+            </div>
+
+            <!-- =========================
+                 LISTE DES MESSAGES
+                 ========================= -->
+
+            <section class="messages-container">
+
+                <!-- Aucun message -->
+
+                <div class="empty-state"
+                     th:if="${#lists.isEmpty(messages)}">
+
+                    <p>
+                        Aucun message dans cette conversation.
+                    </p>
+
+                    <small>
+                        Envoyez le premier message.
+                    </small>
+
+                </div>
+
+                <!-- Messages disponibles -->
+
+                <div class="messages-list"
+                     th:unless="${#lists.isEmpty(messages)}">
+
+                    <article th:each="message : ${messages}"
+                             class="message-row"
+                             th:classappend="${
+                                #strings.equalsIgnoreCase(
+                                    message.expediteur.usernameAd,
+                                    usernameConnecte
+                                )
+                                ? ' message-row-own'
+                                : ' message-row-other'
+                             }">
+
+                        <div class="message-bubble">
+
+                            <!-- Nom de l'expéditeur -->
+
+                            <div class="message-author"
+                                 th:if="${
+                                    !#strings.equalsIgnoreCase(
+                                        message.expediteur.usernameAd,
+                                        usernameConnecte
+                                    )
+                                 }"
+                                 th:text="${
+                                    message.expediteur.prenom
+                                    + ' '
+                                    + message.expediteur.nom
+                                 }">
+
+                                Expéditeur
+
+                            </div>
+
+                            <!-- Contenu texte du message -->
+
+                            <p th:if="${
+                                    message.contenu != null
+                                    and !#strings.isEmpty(
+                                        message.contenu
+                                    )
+                               }"
+                               th:text="${message.contenu}">
+
+                                Contenu du message
+
+                            </p>
+
+                            <!-- Rapport partagé -->
+
+                            <div class="shared-report"
+                                 th:if="${message.rapport != null}">
+
+                                <div class="shared-report-icon">
+                                    R
+                                </div>
+
+                                <div class="shared-report-information">
+
+                                    <strong th:text="${message.rapport.titre}">
+                                        Rapport
+                                    </strong>
+
+                                    <small th:text="${message.formatExport}">
+                                        PDF
+                                    </small>
+
+                                </div>
+
+                                <!-- Export CSV -->
+
+                                <a class="shared-report-download"
+                                   th:if="${
+                                        message.formatExport == 'CSV'
+                                   }"
+                                   th:href="@{/rapports/{id}/export/csv(
+                                        id=${message.rapport.idRapport}
+                                   )}">
+
+                                    Télécharger
+
+                                </a>
+
+                                <!-- Export Excel -->
+
+                                <a class="shared-report-download"
+                                   th:if="${
+                                        message.formatExport == 'EXCEL'
+                                   }"
+                                   th:href="@{/rapports/{id}/export/excel(
+                                        id=${message.rapport.idRapport}
+                                   )}">
+
+                                    Télécharger
+
+                                </a>
+
+                                <!-- Export PDF -->
+
+                                <a class="shared-report-download"
+                                   th:if="${
+                                        message.formatExport == 'PDF'
+                                   }"
+                                   th:href="@{/rapports/{id}/export/pdf(
+                                        id=${message.rapport.idRapport}
+                                   )}">
+
+                                    Télécharger
+
+                                </a>
+
+                            </div>
+
+                            <!-- Date du message -->
+
+                            <div class="message-time">
+
+                                <span th:text="${
+                                    message.dateEnvoi != null
+                                    ? #temporals.format(
+                                        message.dateEnvoi,
+                                        'dd/MM/yyyy HH:mm'
+                                    )
+                                    : ''
+                                }">
+
+                                    29/07/2026 16:30
+
+                                </span>
+
+                                <span th:if="${message.modifie}">
+                                    · modifié
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    </article>
+
+                </div>
+
+            </section>
+
+            <!-- =========================
+                 FORMULAIRE DE MESSAGE
+                 ========================= -->
+
+            <form class="message-form"
+                  th:action="@{/messagerie/conversations/{id}/messages(
+                      id=${conversation.idConversation}
+                  )}"
+                  method="post">
+
+                <button type="button"
+                        class="message-attachment-button"
+                        id="openReportModal"
+                        title="Partager un rapport"
+                        aria-label="Partager un rapport">
+
+                    +
+
+                </button>
+
+                <div class="message-input-wrapper">
+
+                    <textarea name="contenu"
+                              id="messageInput"
+                              rows="1"
+                              maxlength="2000"
+                              placeholder="Écrivez votre message..."
+                              required></textarea>
+
+                    <span class="message-character-count"
+                          id="messageCharacterCount">
+
+                        0 / 2000
+
+                    </span>
+
+                </div>
+
+                <button type="submit"
+                        class="button-primary message-send-button">
+
+                    Envoyer
+
+                </button>
+
+            </form>
+
+        </section>
+
+    </main>
+
+</div>
+
+<!-- =========================
+     MODALE DE PARTAGE
+     ========================= -->
+
+<div class="report-modal"
+     id="reportModal"
+     aria-hidden="true">
+
+    <div class="report-modal-overlay"
+         data-close-report-modal>
+    </div>
+
+    <div class="report-modal-content"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="reportModalTitle">
+
+        <div class="report-modal-header">
+
+            <div>
+
+                <p class="page-label">
+                    Partage
+                </p>
+
+                <h2 id="reportModalTitle">
+                    Partager un rapport
+                </h2>
+
+            </div>
+
+            <button type="button"
+                    class="report-modal-close"
+                    data-close-report-modal
+                    aria-label="Fermer">
+
+                ×
+
+            </button>
+
+        </div>
+
+        <form class="report-share-form"
+              th:action="@{/messagerie/conversations/{id}/rapports(
+                  id=${conversation.idConversation}
+              )}"
+              method="post">
+
+            <!-- Sélection du rapport -->
+
+            <div class="form-group">
+
+                <label for="rapportPartage">
+                    Rapport
+                </label>
+
+                <select id="rapportPartage"
+                        name="idRapport"
+                        required>
+
+                    <option value="">
+                        Sélectionner un rapport
+                    </option>
+
+                    <option th:each="rapport : ${rapportsPartageables}"
+                            th:value="${rapport.idRapport}"
+                            th:text="${rapport.titre}">
+
+                        Rapport
+
+                    </option>
+
+                </select>
+
+            </div>
+
+            <!-- Sélection du format -->
+
+            <div class="form-group">
+
+                <label for="formatExport">
+                    Format
+                </label>
+
+                <select id="formatExport"
+                        name="formatExport"
+                        required>
+
+                    <option value="">
+                        Sélectionner un format
+                    </option>
+
+                    <option value="CSV">
+                        CSV
+                    </option>
+
+                    <option value="EXCEL">
+                        Excel
+                    </option>
+
+                    <option value="PDF">
+                        PDF
+                    </option>
+
+                </select>
+
+            </div>
+
+            <!-- Commentaire facultatif -->
+
+            <div class="form-group">
+
+                <label for="commentaireRapport">
+                    Commentaire facultatif
+                </label>
+
+                <textarea id="commentaireRapport"
+                          name="commentaire"
+                          rows="3"
+                          maxlength="1000"
+                          placeholder="Ajoutez un commentaire..."></textarea>
+
+            </div>
+
+            <!-- Actions -->
+
+            <div class="report-modal-actions">
+
+                <button type="button"
+                        class="button-secondary"
+                        data-close-report-modal>
+
+                    Annuler
+
+                </button>
+
+                <button type="submit"
+                        class="button-primary">
+
+                    Partager
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script th:src="@{/js/messagerie.js}"
+        defer>
+</script>
+
+</body>
+</html>
