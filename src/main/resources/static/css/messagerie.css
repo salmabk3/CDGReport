@@ -949,71 +949,56 @@ body.modal-open {
         width: 100%;
     }
 }
-.shared-report {
-    margin-top: 10px;
-    padding: 10px;
+/* =========================
+   COMPTEUR PAR CONVERSATION
+   ========================= */
 
-    border: 1px solid rgba(148, 163, 184, 0.35);
-    border-radius: 10px;
-
+.conversation-right-information {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
 
-    background: rgba(255, 255, 255, 0.14);
+    flex-shrink: 0;
 }
 
-.message-row-other .shared-report {
-    background: #f8fafc;
-}
+.conversation-unread-badge {
+    box-sizing: border-box;
 
-.shared-report-icon {
-    width: 36px;
-    height: 36px;
+    min-width: 21px;
+    height: 21px;
+    padding: 0 6px;
 
-    border-radius: 9px;
+    border-radius: 999px;
 
-    display: flex;
+    background: #e53935;
+    color: white;
+
+    display: inline-flex;
     align-items: center;
     justify-content: center;
 
-    flex-shrink: 0;
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1;
+}
 
-    background: var(--primary-light);
-    color: var(--primary);
+.conversation-item-unread {
+    background: #f4f9fd;
+}
 
-    font-size: 13px;
+.conversation-item-unread
+.conversation-main-line strong {
     font-weight: 800;
 }
 
-.shared-report-information {
-    min-width: 0;
-
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: 3px;
-}
-
-.shared-report-information strong {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-
-    font-size: 12px;
-}
-
-.shared-report-information small {
-    opacity: 0.75;
-    font-size: 10px;
-}
-
-.shared-report-download {
-    flex-shrink: 0;
-
-    color: inherit;
-    text-decoration: underline;
-
-    font-size: 11px;
+.conversation-item-unread
+.conversation-main-line time {
+    color: #e53935;
     font-weight: 700;
+}
+
+.conversation-item-unread
+.conversation-preview {
+    color: var(--text);
+    font-weight: 600;
 }

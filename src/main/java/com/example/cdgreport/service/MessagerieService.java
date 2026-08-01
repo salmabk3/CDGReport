@@ -5,20 +5,24 @@ import com.example.cdgreport.entity.AppUser;
 import com.example.cdgreport.entity.Conversation;
 import com.example.cdgreport.entity.Message;
 import com.example.cdgreport.entity.ParticipantConversation;
+import com.example.cdgreport.entity.Rapport;
 import com.example.cdgreport.repository.AppUserRepository;
 import com.example.cdgreport.repository.ConversationRepository;
 import com.example.cdgreport.repository.MessageRepository;
 import com.example.cdgreport.repository.ParticipantConversationRepository;
+import com.example.cdgreport.repository.RapportRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import com.example.cdgreport.entity.Rapport;
-import com.example.cdgreport.repository.RapportRepository;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Locale;
 
 @Service
 public class MessagerieService {
+
+    private static final int TAILLE_MAX_MESSAGE = 2000;
+    private static final int TAILLE_MAX_COMMENTAIRE = 1000;
 
     private final ConversationRepository conversationRepository;
     private final ParticipantConversationRepository participantRepository;
@@ -42,9 +46,7 @@ public class MessagerieService {
 
     /**
      * Crée une conversation privée entre deux utilisateurs.
-     *
-     * Si elle existe déjà, elle est retournée
-     * sans créer de doublon.
+     * Si elle existe déjà, elle est retournée.
      */
     @Transactional
     public Conversation creerConversationPrivee(
@@ -64,9 +66,12 @@ public class MessagerieService {
                                 )
                         );
 
-        if (createur.getIdUtilisateur()
-                .equals(autreUtilisateur.getIdUtilisateur())) {
-
+        if (
+                createur.getIdUtilisateur()
+                        .equals(
+                                autreUtilisateur.getIdUtilisateur()
+                        )
+        ) {
             throw new IllegalArgumentException(
                     "Vous ne pouvez pas créer une conversation avec vous-même."
             );
@@ -84,21 +89,18 @@ public class MessagerieService {
             return conversationExistante;
         }
 
+        LocalDateTime maintenant =
+                LocalDateTime.now();
+
         Conversation conversation =
                 new Conversation();
 
         conversation.setTypeConversation("PRIVEE");
-        conversation.setDateCreation(
-                LocalDateTime.now()
-        );
-        conversation.setDateDerniereActivite(
-                LocalDateTime.now()
-        );
+        conversation.setDateCreation(maintenant);
+        conversation.setDateDerniereActivite(maintenant);
 
         conversation =
-                conversationRepository.save(
-                        conversation
-                );
+                conversationRepository.save(conversation);
 
         ParticipantConversation participantCreateur =
                 creerParticipant(
@@ -124,8 +126,8 @@ public class MessagerieService {
     }
 
     /**
-     * Retourne une conversation si l'utilisateur
-     * y participe activement.
+     * Retourne une conversation uniquement
+     * si l'utilisateur y participe.
      */
     @Transactional(readOnly = true)
     public Conversation trouverConversationAutorisee(
@@ -138,13 +140,9 @@ public class MessagerieService {
                 usernameAd
         );
 
-        return conversationRepository
-                .findById(idConversation)
-                .orElseThrow(() ->
-                        new IllegalArgumentException(
-                                "Conversation introuvable."
-                        )
-                );
+        return trouverConversation(
+                idConversation
+        );
     }
 
     /**
@@ -183,21 +181,32 @@ public class MessagerieService {
                 usernameExpediteur
         );
 
-        if (contenu == null || contenu.isBlank()) {
+        String contenuNettoye =
+                contenu == null
+                        ? ""
+                        : contenu.trim();
 
+        if (contenuNettoye.isBlank()) {
             throw new IllegalArgumentException(
                     "Le message ne peut pas être vide."
             );
         }
 
+        if (
+                contenuNettoye.length()
+                        > TAILLE_MAX_MESSAGE
+        ) {
+            throw new IllegalArgumentException(
+                    "Le message ne peut pas dépasser "
+                            + TAILLE_MAX_MESSAGE
+                            + " caractères."
+            );
+        }
+
         Conversation conversation =
-                conversationRepository
-                        .findById(idConversation)
-                        .orElseThrow(() ->
-                                new IllegalArgumentException(
-                                        "Conversation introuvable."
-                                )
-                        );
+                trouverConversation(
+                        idConversation
+                );
 
         AppUser expediteur =
                 trouverUtilisateur(
@@ -220,7 +229,7 @@ public class MessagerieService {
         );
 
         message.setContenu(
-                contenu.trim()
+                contenuNettoye
         );
 
         Message messageEnregistre =
@@ -228,11 +237,7 @@ public class MessagerieService {
                         message
                 );
 
-        conversation.setDateDerniereActivite(
-                LocalDateTime.now()
-        );
-
-        conversationRepository.save(
+        mettreAJourDerniereActivite(
                 conversation
         );
 
@@ -261,7 +266,7 @@ public class MessagerieService {
     }
 
     /**
-     * Retourne l'autre utilisateur
+     * Retourne l'autre participant
      * d'une conversation privée.
      */
     @Transactional(readOnly = true)
@@ -300,8 +305,8 @@ public class MessagerieService {
     }
 
     /**
-     * Prépare les données nécessaires
-     * pour afficher la liste des conversations.
+     * Prépare les résumés affichés
+     * dans la liste des conversations.
      */
     @Transactional(readOnly = true)
     public List<ConversationResume> trouverResumesConversations(
@@ -324,14 +329,18 @@ public class MessagerieService {
                     AppUser autreUtilisateur =
                             participantRepository
                                     .findByConversationIdConversationAndActifTrue(
-                                            conversation.getIdConversation()
+                                            conversation
+                                                    .getIdConversation()
                                     )
                                     .stream()
                                     .map(
-                                            ParticipantConversation::getUtilisateur
+                                            ParticipantConversation
+                                                    ::getUtilisateur
                                     )
                                     .filter(utilisateur ->
-                                            utilisateur.getUsernameAd() != null
+                                            utilisateur
+                                                    .getUsernameAd()
+                                                    != null
                                                     && !utilisateur
                                                     .getUsernameAd()
                                                     .equalsIgnoreCase(
@@ -341,11 +350,6 @@ public class MessagerieService {
                                     .findFirst()
                                     .orElse(null);
 
-                    /*
-                     * Si la conversation ne possède pas
-                     * un autre participant actif,
-                     * elle est ignorée.
-                     */
                     if (autreUtilisateur == null) {
                         return null;
                     }
@@ -353,20 +357,20 @@ public class MessagerieService {
                     Message dernierMessage =
                             messageRepository
                                     .findFirstByConversationIdConversationAndSupprimeFalseOrderByDateEnvoiDesc(
-                                            conversation.getIdConversation()
+                                            conversation
+                                                    .getIdConversation()
                                     )
                                     .orElse(null);
 
                     String contenuDernierMessage =
-                            dernierMessage != null
-                                    && dernierMessage.getContenu() != null
-                                    && !dernierMessage.getContenu().isBlank()
-                                    ? dernierMessage.getContenu()
-                                    : "Aucun message";
+                            creerApercuDernierMessage(
+                                    dernierMessage
+                            );
 
                     boolean dernierMessagePersonnel =
                             dernierMessage != null
-                                    && dernierMessage.getExpediteur() != null
+                                    && dernierMessage
+                                    .getExpediteur() != null
                                     && dernierMessage
                                     .getExpediteur()
                                     .getUsernameAd() != null
@@ -379,9 +383,26 @@ public class MessagerieService {
 
                     LocalDateTime dateAffichee =
                             dernierMessage != null
-                                    && dernierMessage.getDateEnvoi() != null
-                                    ? dernierMessage.getDateEnvoi()
-                                    : conversation.getDateDerniereActivite();
+                                    && dernierMessage
+                                    .getDateEnvoi() != null
+                                    ? dernierMessage
+                                      .getDateEnvoi()
+                                    : conversation
+                                      .getDateDerniereActivite();
+
+                    /*
+                     * Compte les messages non lus
+                     * pour cette conversation précise.
+                     */
+                    long nombreMessagesNonLus =
+                            messageRepository
+                                    .compterMessagesNonLusConversation(
+                                            conversation
+                                                    .getIdConversation(),
+                                            usernameConnecte,
+                                            participation
+                                                    .getDateDerniereLecture()
+                                    );
 
                     return new ConversationResume(
                             conversation.getIdConversation(),
@@ -390,7 +411,8 @@ public class MessagerieService {
                             autreUtilisateur.getUsernameAd(),
                             contenuDernierMessage,
                             dernierMessagePersonnel,
-                            dateAffichee
+                            dateAffichee,
+                            nombreMessagesNonLus
                     );
                 })
                 .filter(conversationResume ->
@@ -400,79 +422,8 @@ public class MessagerieService {
     }
 
     /**
-     * Vérifie qu'un utilisateur participe activement
-     * à une conversation.
+     * Partage un rapport dans une conversation.
      */
-    private void verifierParticipation(
-            Long idConversation,
-            String usernameAd
-    ) {
-
-        boolean participe =
-                participantRepository
-                        .existsByConversationIdConversationAndUtilisateurUsernameAdAndActifTrue(
-                                idConversation,
-                                usernameAd
-                        );
-
-        if (!participe) {
-
-            throw new SecurityException(
-                    "Vous n'êtes pas autorisé à accéder à cette conversation."
-            );
-        }
-    }
-
-    /**
-     * Recherche un utilisateur
-     * par son username Active Directory.
-     */
-    private AppUser trouverUtilisateur(
-            String usernameAd
-    ) {
-
-        return appUserRepository
-                .findByUsernameAdIgnoreCase(
-                        usernameAd
-                )
-                .orElseThrow(() ->
-                        new IllegalArgumentException(
-                                "Utilisateur introuvable."
-                        )
-                );
-    }
-
-    /**
-     * Crée la participation d'un utilisateur
-     * à une conversation.
-     */
-    private ParticipantConversation creerParticipant(
-            Conversation conversation,
-            AppUser utilisateur
-    ) {
-
-        ParticipantConversation participant =
-                new ParticipantConversation();
-
-        participant.setConversation(
-                conversation
-        );
-
-        participant.setUtilisateur(
-                utilisateur
-        );
-
-        participant.setDateAjout(
-                LocalDateTime.now()
-        );
-
-        participant.setActif(
-                true
-        );
-
-        return participant;
-    }
-
     @Transactional
     public Message partagerRapport(
             Long idConversation,
@@ -498,26 +449,34 @@ public class MessagerieService {
                         ? ""
                         : formatExport
                           .trim()
-                          .toUpperCase();
+                          .toUpperCase(
+                                  Locale.ROOT
+                          );
+
+        verifierFormatExport(
+                formatNormalise
+        );
+
+        String commentaireNettoye =
+                commentaire == null
+                        ? ""
+                        : commentaire.trim();
 
         if (
-                !formatNormalise.equals("CSV")
-                        && !formatNormalise.equals("EXCEL")
-                        && !formatNormalise.equals("PDF")
+                commentaireNettoye.length()
+                        > TAILLE_MAX_COMMENTAIRE
         ) {
             throw new IllegalArgumentException(
-                    "Format d’export invalide."
+                    "Le commentaire ne peut pas dépasser "
+                            + TAILLE_MAX_COMMENTAIRE
+                            + " caractères."
             );
         }
 
         Conversation conversation =
-                conversationRepository
-                        .findById(idConversation)
-                        .orElseThrow(() ->
-                                new IllegalArgumentException(
-                                        "Conversation introuvable."
-                                )
-                        );
+                trouverConversation(
+                        idConversation
+                );
 
         AppUser expediteur =
                 trouverUtilisateur(
@@ -533,18 +492,22 @@ public class MessagerieService {
                                 )
                         );
 
-        if (!"DISPONIBLE".equalsIgnoreCase(
-                rapport.getStatut()
-        )) {
+        verifierAutorisationPartageRapport(
+                rapport,
+                expediteur
+        );
+
+        if (
+                rapport.getStatut() == null
+                        || !"DISPONIBLE"
+                        .equalsIgnoreCase(
+                                rapport.getStatut()
+                        )
+        ) {
             throw new IllegalArgumentException(
                     "Seuls les rapports disponibles peuvent être partagés."
             );
         }
-
-        String commentaireNettoye =
-                commentaire == null
-                        ? ""
-                        : commentaire.trim();
 
         Message message =
                 new Message();
@@ -591,6 +554,205 @@ public class MessagerieService {
                         message
                 );
 
+        mettreAJourDerniereActivite(
+                conversation
+        );
+
+        return messageEnregistre;
+    }
+
+    /**
+     * Compte le nombre total de messages non lus
+     * pour l'utilisateur connecté.
+     */
+    @Transactional(readOnly = true)
+    public long compterMessagesNonLus(
+            String usernameAd
+    ) {
+
+        if (
+                usernameAd == null
+                        || usernameAd.isBlank()
+        ) {
+            return 0;
+        }
+
+        return messageRepository
+                .compterMessagesNonLus(
+                        usernameAd
+                );
+    }
+
+    /**
+     * Marque une conversation comme lue.
+     */
+    @Transactional
+    public void marquerConversationCommeLue(
+            Long idConversation,
+            String usernameAd
+    ) {
+
+        verifierParticipation(
+                idConversation,
+                usernameAd
+        );
+
+        ParticipantConversation participation =
+                participantRepository
+                        .findByConversationIdConversationAndUtilisateurUsernameAdAndActifTrue(
+                                idConversation,
+                                usernameAd
+                        )
+                        .orElseThrow(() ->
+                                new IllegalArgumentException(
+                                        "Participation à la conversation introuvable."
+                                )
+                        );
+
+        participation.setDateDerniereLecture(
+                LocalDateTime.now()
+        );
+
+        participantRepository.save(
+                participation
+        );
+    }
+
+    /**
+     * Vérifie l'autorisation de partage :
+     *
+     * EMPLOYE : doit être le demandeur.
+     * DSI : doit être le traitant.
+     */
+    private void verifierAutorisationPartageRapport(
+            Rapport rapport,
+            AppUser expediteur
+    ) {
+
+        if (
+                rapport == null
+                        || expediteur == null
+                        || expediteur.getUsernameAd() == null
+        ) {
+            throw new SecurityException(
+                    "Partage du rapport non autorisé."
+            );
+        }
+
+        String usernameExpediteur =
+                expediteur.getUsernameAd();
+
+        boolean estDsi =
+                "DSI".equalsIgnoreCase(
+                        expediteur.getTypeUtilisateur()
+                );
+
+        if (estDsi) {
+
+            boolean estTraitant =
+                    rapport.getTraitant() != null
+                            && rapport
+                            .getTraitant()
+                            .getUsernameAd() != null
+                            && rapport
+                            .getTraitant()
+                            .getUsernameAd()
+                            .equalsIgnoreCase(
+                                    usernameExpediteur
+                            );
+
+            if (!estTraitant) {
+                throw new SecurityException(
+                        "Vous ne pouvez partager que les rapports que vous avez traités."
+                );
+            }
+
+        } else {
+
+            boolean estDemandeur =
+                    rapport.getDemandeur() != null
+                            && rapport
+                            .getDemandeur()
+                            .getUsernameAd() != null
+                            && rapport
+                            .getDemandeur()
+                            .getUsernameAd()
+                            .equalsIgnoreCase(
+                                    usernameExpediteur
+                            );
+
+            if (!estDemandeur) {
+                throw new SecurityException(
+                        "Vous ne pouvez partager que vos propres rapports."
+                );
+            }
+        }
+    }
+
+    /**
+     * Vérifie le format d'export choisi.
+     */
+    private void verifierFormatExport(
+            String formatExport
+    ) {
+
+        boolean formatValide =
+                "CSV".equals(formatExport)
+                        || "EXCEL".equals(formatExport)
+                        || "PDF".equals(formatExport);
+
+        if (!formatValide) {
+            throw new IllegalArgumentException(
+                    "Format d’export invalide."
+            );
+        }
+    }
+
+    /**
+     * Produit l'aperçu du dernier message.
+     */
+    private String creerApercuDernierMessage(
+            Message dernierMessage
+    ) {
+
+        if (dernierMessage == null) {
+            return "Aucun message";
+        }
+
+        if (
+                dernierMessage.getRapport() != null
+                        && (
+                        dernierMessage.getContenu() == null
+                                || dernierMessage
+                                .getContenu()
+                                .isBlank()
+                )
+        ) {
+            return "Rapport partagé : "
+                    + dernierMessage
+                    .getRapport()
+                    .getTitre();
+        }
+
+        if (
+                dernierMessage.getContenu() != null
+                        && !dernierMessage
+                        .getContenu()
+                        .isBlank()
+        ) {
+            return dernierMessage.getContenu();
+        }
+
+        return "Nouveau message";
+    }
+
+    /**
+     * Met à jour la date de dernière activité.
+     */
+    private void mettreAJourDerniereActivite(
+            Conversation conversation
+    ) {
+
         conversation.setDateDerniereActivite(
                 LocalDateTime.now()
         );
@@ -598,7 +760,101 @@ public class MessagerieService {
         conversationRepository.save(
                 conversation
         );
+    }
 
-        return messageEnregistre;
+    /**
+     * Vérifie que l'utilisateur participe
+     * activement à la conversation.
+     */
+    private void verifierParticipation(
+            Long idConversation,
+            String usernameAd
+    ) {
+
+        boolean participe =
+                participantRepository
+                        .existsByConversationIdConversationAndUtilisateurUsernameAdAndActifTrue(
+                                idConversation,
+                                usernameAd
+                        );
+
+        if (!participe) {
+            throw new SecurityException(
+                    "Vous n'êtes pas autorisé à accéder à cette conversation."
+            );
+        }
+    }
+
+    /**
+     * Recherche une conversation par son identifiant.
+     */
+    private Conversation trouverConversation(
+            Long idConversation
+    ) {
+
+        return conversationRepository
+                .findById(idConversation)
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Conversation introuvable."
+                        )
+                );
+    }
+
+    /**
+     * Recherche un utilisateur par son
+     * username Active Directory.
+     */
+    private AppUser trouverUtilisateur(
+            String usernameAd
+    ) {
+
+        return appUserRepository
+                .findByUsernameAdIgnoreCase(
+                        usernameAd
+                )
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Utilisateur introuvable."
+                        )
+                );
+    }
+
+    /**
+     * Crée la participation d'un utilisateur
+     * à une conversation.
+     */
+    private ParticipantConversation creerParticipant(
+            Conversation conversation,
+            AppUser utilisateur
+    ) {
+
+        LocalDateTime maintenant =
+                LocalDateTime.now();
+
+        ParticipantConversation participant =
+                new ParticipantConversation();
+
+        participant.setConversation(
+                conversation
+        );
+
+        participant.setUtilisateur(
+                utilisateur
+        );
+
+        participant.setDateAjout(
+                maintenant
+        );
+
+        participant.setDateDerniereLecture(
+                maintenant
+        );
+
+        participant.setActif(
+                true
+        );
+
+        return participant;
     }
 }

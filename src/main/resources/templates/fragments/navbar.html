@@ -29,8 +29,21 @@
         </a>
 
         <a th:href="@{/messagerie}"
-           class="navbar-link">
-            Messagerie
+           class="navbar-link navbar-messagerie-link">
+
+    <span>
+        Messagerie
+    </span>
+
+            <span class="navbar-unread-badge"
+                  th:if="${nombreMessagesNonLus != null
+               and nombreMessagesNonLus > 0}"
+                  th:text="${nombreMessagesNonLus > 99
+               ? '99+'
+               : nombreMessagesNonLus}">
+        3
+    </span>
+
         </a>
 
         <a th:href="@{/profile}"

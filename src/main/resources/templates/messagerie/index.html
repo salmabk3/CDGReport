@@ -31,7 +31,9 @@
 
     <main class="main-content">
 
-        <!-- En-tête de la page -->
+        <!-- =========================
+             EN-TÊTE
+             ========================= -->
 
         <section class="messagerie-header">
 
@@ -54,7 +56,9 @@
 
         </section>
 
-        <!-- Message de succès -->
+        <!-- =========================
+             ALERTES
+             ========================= -->
 
         <div class="alert alert-success"
              th:if="${messageSucces}"
@@ -64,8 +68,6 @@
 
         </div>
 
-        <!-- Message d'erreur -->
-
         <div class="alert alert-error"
              th:if="${messageErreur}"
              th:text="${messageErreur}">
@@ -74,13 +76,17 @@
 
         </div>
 
+        <!-- =========================
+             RECHERCHE
+             ========================= -->
+
         <section class="messagerie-toolbar">
 
             <div class="conversation-search">
 
-        <span class="search-icon">
-            ⌕
-        </span>
+                <span class="search-icon">
+                    ⌕
+                </span>
 
                 <input type="search"
                        id="conversationSearch"
@@ -90,6 +96,10 @@
             </div>
 
         </section>
+
+        <!-- =========================
+             CONTENU PRINCIPAL
+             ========================= -->
 
         <section class="messagerie-grid">
 
@@ -132,11 +142,13 @@
                         <option th:each="utilisateur : ${utilisateurs}"
                                 th:value="${utilisateur.idUtilisateur}"
                                 th:text="${utilisateur.prenom
-                            + ' '
-                            + utilisateur.nom
-                            + ' — '
-                            + utilisateur.usernameAd}">
+                                    + ' '
+                                    + utilisateur.nom
+                                    + ' — '
+                                    + utilisateur.usernameAd}">
+
                             Utilisateur
+
                         </option>
 
                     </select>
@@ -144,9 +156,9 @@
                     <button type="submit"
                             class="button-primary conversation-start-button">
 
-                <span>
-                    +
-                </span>
+                        <span>
+                            +
+                        </span>
 
                         Démarrer la conversation
 
@@ -156,7 +168,9 @@
 
             </aside>
 
-            <!-- Conversations -->
+            <!-- =========================
+                 LISTE DES CONVERSATIONS
+                 ========================= -->
 
             <section class="messagerie-card conversations-card">
 
@@ -174,12 +188,18 @@
 
                     </div>
 
+                    <!-- Nombre total de conversations -->
+
                     <span class="conversation-count"
                           th:text="${#lists.size(conversations)}">
-                0
-            </span>
+
+                        0
+
+                    </span>
 
                 </div>
+
+                <!-- Aucune conversation -->
 
                 <div class="empty-state"
                      th:if="${#lists.isEmpty(conversations)}">
@@ -198,24 +218,38 @@
 
                 </div>
 
+                <!-- Conversations disponibles -->
+
                 <div class="conversation-list"
                      id="conversationList"
                      th:unless="${#lists.isEmpty(conversations)}">
 
                     <a class="conversation-item"
                        th:each="conversation : ${conversations}"
+
+                       th:classappend="${
+                            conversation.nombreMessagesNonLus > 0
+                            ? ' conversation-item-unread'
+                            : ''
+                       }"
+
                        th:href="@{/messagerie/conversations/{id}(
-                    id=${conversation.idConversation}
-               )}"
+                            id=${conversation.idConversation}
+                       )}"
+
                        th:attr="data-contact=${conversation.nomCompletContact}">
+
+                        <!-- Avatar -->
 
                         <div class="conversation-avatar">
 
-                    <span th:text="${conversation.initialesContact}">
-                        TA
-                    </span>
+                            <span th:text="${conversation.initialesContact}">
+                                TA
+                            </span>
 
                         </div>
+
+                        <!-- Informations -->
 
                         <div class="conversation-information">
 
@@ -225,13 +259,35 @@
                                     Test Admin
                                 </strong>
 
-                                <time th:if="${conversation.dateDerniereActivite != null}"
-                                      th:text="${#temporals.format(
-                                    conversation.dateDerniereActivite,
-                                    'HH:mm'
-                              )}">
-                                    17:51
-                                </time>
+                                <div class="conversation-right-information">
+
+                                    <!-- Heure du dernier message -->
+
+                                    <time th:if="${conversation.dateDerniereActivite != null}"
+                                          th:text="${#temporals.format(
+                                                conversation.dateDerniereActivite,
+                                                'HH:mm'
+                                          )}">
+
+                                        17:51
+
+                                    </time>
+
+                                    <!-- Compteur non lu -->
+
+                                    <span class="conversation-unread-badge"
+                                          th:if="${conversation.nombreMessagesNonLus > 0}"
+                                          th:text="${
+                                                conversation.nombreMessagesNonLus > 99
+                                                ? '99+'
+                                                : conversation.nombreMessagesNonLus
+                                          }">
+
+                                        2
+
+                                    </span>
+
+                                </div>
 
                             </div>
 
@@ -239,20 +295,22 @@
 
                                 <p class="conversation-preview">
 
-                            <span th:if="${conversation.dernierMessagePersonnel}"
-                                  class="message-owner">
-                                Vous :
-                            </span>
+                                    <span th:if="${conversation.dernierMessagePersonnel}"
+                                          class="message-owner">
+
+                                        Vous :
+
+                                    </span>
 
                                     <span th:text="${conversation.dernierMessage}">
-                                Dernier message
-                            </span>
+                                        Dernier message
+                                    </span>
 
                                 </p>
 
                                 <span class="conversation-arrow">
-                            ›
-                        </span>
+                                    ›
+                                </span>
 
                             </div>
 
@@ -273,5 +331,6 @@
 <script th:src="@{/js/messagerie.js}"
         defer>
 </script>
+
 </body>
 </html>

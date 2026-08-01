@@ -20,8 +20,27 @@ public interface RapportRepository
     List<Rapport> findByStatutOrderByDateDemandeAsc(
             String statut
     );
+
     List<Rapport> findByStatutOrderByDateResultatDesc(
             String statut
+    );
+
+    /*
+     * Rapports appartenant à l'employé connecté.
+     */
+    List<Rapport>
+    findByStatutAndDemandeurUsernameAdOrderByDateResultatDesc(
+            String statut,
+            String usernameAd
+    );
+
+    /*
+     * Rapports traités par la DSI connectée.
+     */
+    List<Rapport>
+    findByStatutAndTraitantUsernameAdOrderByDateResultatDesc(
+            String statut,
+            String usernameAd
     );
 
     @EntityGraph(attributePaths = {
@@ -32,5 +51,4 @@ public interface RapportRepository
     Optional<Rapport> findDetailByIdRapport(
             Long idRapport
     );
-
 }

@@ -16,6 +16,8 @@ public class ConversationResume {
 
     private final LocalDateTime dateDerniereActivite;
 
+    private final long nombreMessagesNonLus;
+
     public ConversationResume(
             Long idConversation,
             String nomContact,
@@ -23,7 +25,8 @@ public class ConversationResume {
             String usernameContact,
             String dernierMessage,
             boolean dernierMessagePersonnel,
-            LocalDateTime dateDerniereActivite
+            LocalDateTime dateDerniereActivite,
+            long nombreMessagesNonLus
     ) {
         this.idConversation = idConversation;
         this.nomContact = nomContact;
@@ -32,6 +35,7 @@ public class ConversationResume {
         this.dernierMessage = dernierMessage;
         this.dernierMessagePersonnel = dernierMessagePersonnel;
         this.dateDerniereActivite = dateDerniereActivite;
+        this.nombreMessagesNonLus = nombreMessagesNonLus;
     }
 
     public Long getIdConversation() {
@@ -95,5 +99,9 @@ public class ConversationResume {
                 initialePrenom
                         + initialeNom
         ).toUpperCase();
+    }
+
+    public long getNombreMessagesNonLus() {
+        return nombreMessagesNonLus;
     }
 }

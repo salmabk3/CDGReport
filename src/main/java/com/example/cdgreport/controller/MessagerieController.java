@@ -5,7 +5,9 @@ import com.example.cdgreport.entity.AppUser;
 import com.example.cdgreport.entity.Conversation;
 import com.example.cdgreport.entity.Message;
 import com.example.cdgreport.entity.ParticipantConversation;
+import com.example.cdgreport.entity.Rapport;
 import com.example.cdgreport.repository.AppUserRepository;
+import com.example.cdgreport.repository.RapportRepository;
 import com.example.cdgreport.service.MessagerieService;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -16,8 +18,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-import com.example.cdgreport.entity.Rapport;
-import com.example.cdgreport.repository.RapportRepository;
 
 import java.util.List;
 
@@ -114,7 +114,8 @@ public class MessagerieController {
     }
 
     /**
-     * Crée ou ouvre une conversation privée.
+     * Crée une nouvelle conversation privée
+     * ou ouvre une conversation existante.
      */
     @PostMapping("/conversations")
     public String creerConversation(
@@ -143,7 +144,10 @@ public class MessagerieController {
             return "redirect:/messagerie/conversations/"
                     + conversation.getIdConversation();
 
-        } catch (IllegalArgumentException exception) {
+        } catch (
+                IllegalArgumentException
+                | SecurityException exception
+        ) {
 
             redirectAttributes.addFlashAttribute(
                     "messageErreur",
@@ -155,8 +159,8 @@ public class MessagerieController {
     }
 
     /**
-     * Affiche une conversation
-     * avec ses messages.
+     * Affiche une conversation avec
+     * ses messages et les rapports partageables.
      */
     @GetMapping("/conversations/{id}")
     public String afficherConversation(
@@ -189,6 +193,12 @@ public class MessagerieController {
                                     usernameAd
                             );
 
+            messagerieService
+                    .marquerConversationCommeLue(
+                            idConversation,
+                            usernameAd
+                    );
+
             List<ParticipantConversation> participants =
                     messagerieService
                             .trouverParticipants(
@@ -203,11 +213,59 @@ public class MessagerieController {
                                     usernameAd
                             );
 
-            List<Rapport> rapportsPartageables =
-                    rapportRepository
-                            .findByStatutOrderByDateResultatDesc(
-                                    "DISPONIBLE"
+            /*
+             * Recherche l'utilisateur connecté
+             * dans la base de données.
+             */
+            AppUser utilisateurConnecte =
+                    appUserRepository
+                            .findByUsernameAdIgnoreCase(
+                                    usernameAd
+                            )
+                            .orElseThrow(() ->
+                                    new IllegalArgumentException(
+                                            "Utilisateur connecté introuvable."
+                                    )
                             );
+
+            /*
+             * Détermine les rapports partageables
+             * selon le type de l'utilisateur.
+             */
+            List<Rapport> rapportsPartageables;
+
+            if (
+                    "DSI".equalsIgnoreCase(
+                            utilisateurConnecte
+                                    .getTypeUtilisateur()
+                    )
+            ) {
+
+                /*
+                 * Une DSI peut partager uniquement
+                 * les rapports disponibles
+                 * qu'elle a traités.
+                 */
+                rapportsPartageables =
+                        rapportRepository
+                                .findByStatutAndTraitantUsernameAdOrderByDateResultatDesc(
+                                        "DISPONIBLE",
+                                        usernameAd
+                                );
+
+            } else {
+
+                /*
+                 * Un employé peut partager uniquement
+                 * ses propres rapports disponibles.
+                 */
+                rapportsPartageables =
+                        rapportRepository
+                                .findByStatutAndDemandeurUsernameAdOrderByDateResultatDesc(
+                                        "DISPONIBLE",
+                                        usernameAd
+                                );
+            }
 
             model.addAttribute(
                     "conversation",
@@ -233,6 +291,7 @@ public class MessagerieController {
                     "usernameConnecte",
                     usernameAd
             );
+
             model.addAttribute(
                     "rapportsPartageables",
                     rapportsPartageables
@@ -257,9 +316,7 @@ public class MessagerieController {
     /**
      * Envoie un message texte.
      */
-    @PostMapping(
-            "/conversations/{id}/messages"
-    )
+    @PostMapping("/conversations/{id}/messages")
     public String envoyerMessage(
             @PathVariable("id")
             Long idConversation,
@@ -296,9 +353,10 @@ public class MessagerieController {
                 + idConversation;
     }
 
-    @PostMapping(
-            "/conversations/{id}/rapports"
-    )
+    /**
+     * Partage un rapport dans une conversation.
+     */
+    @PostMapping("/conversations/{id}/rapports")
     public String partagerRapport(
             @PathVariable("id")
             Long idConversation,
@@ -322,13 +380,14 @@ public class MessagerieController {
 
         try {
 
-            messagerieService.partagerRapport(
-                    idConversation,
-                    authentication.getName(),
-                    idRapport,
-                    formatExport,
-                    commentaire
-            );
+            messagerieService
+                    .partagerRapport(
+                            idConversation,
+                            authentication.getName(),
+                            idRapport,
+                            formatExport,
+                            commentaire
+                    );
 
             redirectAttributes.addFlashAttribute(
                     "messageSucces",

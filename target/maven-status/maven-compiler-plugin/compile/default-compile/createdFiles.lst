@@ -1,5 +1,6 @@
 com\example\cdgreport\CDGReportApplication.class
 com\example\cdgreport\config\SecurityConfig.class
+com\example\cdgreport\controller\GlobalModelController.class
 com\example\cdgreport\service\AppUserService.class
 com\example\cdgreport\service\MenuService.class
 com\example\cdgreport\entity\ParticipantConversation.class

@@ -48,6 +48,9 @@ public class ParticipantConversation {
     )
     private boolean actif;
 
+    @Column(name = "date_derniere_lecture")
+    private LocalDateTime dateDerniereLecture;
+
     @PrePersist
     public void avantInsertion() {
 
@@ -98,5 +101,15 @@ public class ParticipantConversation {
 
     public void setActif(boolean actif) {
         this.actif = actif;
+    }
+
+    public LocalDateTime getDateDerniereLecture() {
+        return dateDerniereLecture;
+    }
+
+    public void setDateDerniereLecture(
+            LocalDateTime dateDerniereLecture
+    ) {
+        this.dateDerniereLecture = dateDerniereLecture;
     }
 }

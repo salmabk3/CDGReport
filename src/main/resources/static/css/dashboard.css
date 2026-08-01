@@ -1553,3 +1553,34 @@ td a:hover {
         width: 100%;
     }
 }
+/* =========================
+   MESSAGES NON LUS
+   ========================= */
+
+.navbar-messagerie-link {
+    position: relative;
+
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.navbar-unread-badge {
+    min-width: 19px;
+    height: 19px;
+    padding: 0 5px;
+
+    border: 2px solid white;
+    border-radius: 999px;
+
+    background: #e53935;
+    color: white;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1;
+}
