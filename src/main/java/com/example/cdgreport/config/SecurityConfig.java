@@ -14,7 +14,8 @@ public class SecurityConfig {
     public SecurityConfig(
             AuthenticationProvider authenticationProvider
     ) {
-        this.authenticationProvider = authenticationProvider;
+        this.authenticationProvider =
+                authenticationProvider;
     }
 
     @Bean
@@ -24,13 +25,22 @@ public class SecurityConfig {
 
         return http
 
+                /*
+                 * Provider utilisé pour l'authentification
+                 * Active Directory.
+                 */
                 .authenticationProvider(
                         authenticationProvider
                 )
 
+                /*
+                 * Règles d'autorisation HTTP.
+                 */
                 .authorizeHttpRequests(authorize -> authorize
 
-                        // Pages et ressources publiques
+                        /*
+                         * Pages et ressources publiques.
+                         */
                         .requestMatchers(
                                 "/public/**",
                                 "/login",
@@ -38,15 +48,38 @@ public class SecurityConfig {
                                 "/access-denied",
                                 "/css/**",
                                 "/js/**",
-                                "/images/**"
+                                "/images/**",
+                                "/webjars/**"
                         )
                         .permitAll()
 
-                        // Pages réservées à la DSI
-                        .requestMatchers("/admin/**")
-                        .hasAuthority("APP_ADMINS")
+                        /*
+                         * Endpoint utilisé pour établir
+                         * la connexion WebSocket.
+                         *
+                         * L'utilisateur doit déjà être
+                         * connecté dans l'application.
+                         */
+                        .requestMatchers(
+                                "/ws",
+                                "/ws/**"
+                        )
+                        .authenticated()
 
-                        // Pages accessibles aux employés et à la DSI
+                        /*
+                         * Pages réservées à la DSI.
+                         */
+                        .requestMatchers(
+                                "/admin/**"
+                        )
+                        .hasAuthority(
+                                "APP_ADMINS"
+                        )
+
+                        /*
+                         * Pages accessibles aux employés
+                         * et aux utilisateurs DSI.
+                         */
                         .requestMatchers(
                                 "/user/**",
                                 "/messagerie/**",
@@ -57,17 +90,27 @@ public class SecurityConfig {
                                 "APP_ADMINS"
                         )
 
-                        // Toutes les autres pages exigent
-                        // simplement une authentification
+                        /*
+                         * Toutes les autres pages
+                         * nécessitent une authentification.
+                         */
                         .anyRequest()
                         .authenticated()
                 )
 
+                /*
+                 * Configuration du formulaire
+                 * de connexion.
+                 */
                 .formLogin(form -> form
 
-                        .loginPage("/login")
+                        .loginPage(
+                                "/login"
+                        )
 
-                        .loginProcessingUrl("/login")
+                        .loginProcessingUrl(
+                                "/login"
+                        )
 
                         .defaultSuccessUrl(
                                 "/dashboard",
@@ -81,22 +124,36 @@ public class SecurityConfig {
                         .permitAll()
                 )
 
+                /*
+                 * Configuration de la déconnexion.
+                 */
                 .logout(logout -> logout
 
-                        .logoutUrl("/logout")
+                        .logoutUrl(
+                                "/logout"
+                        )
 
                         .logoutSuccessUrl(
                                 "/login?logout=true"
                         )
 
-                        .invalidateHttpSession(true)
+                        .invalidateHttpSession(
+                                true
+                        )
 
-                        .deleteCookies("JSESSIONID")
+                        .deleteCookies(
+                                "JSESSIONID"
+                        )
 
                         .permitAll()
                 )
 
+                /*
+                 * Page affichée lorsqu'un utilisateur
+                 * n'a pas les autorisations nécessaires.
+                 */
                 .exceptionHandling(exception -> exception
+
                         .accessDeniedPage(
                                 "/access-denied"
                         )

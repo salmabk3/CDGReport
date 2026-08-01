@@ -1,6 +1,7 @@
 package com.example.cdgreport.service;
 
 import com.example.cdgreport.dto.ConversationResume;
+import com.example.cdgreport.dto.MessageWebSocketEvent;
 import com.example.cdgreport.entity.AppUser;
 import com.example.cdgreport.entity.Conversation;
 import com.example.cdgreport.entity.Message;
@@ -29,19 +30,22 @@ public class MessagerieService {
     private final MessageRepository messageRepository;
     private final AppUserRepository appUserRepository;
     private final RapportRepository rapportRepository;
+    private final MessagerieWebSocketService messagerieWebSocketService;
 
     public MessagerieService(
             ConversationRepository conversationRepository,
             ParticipantConversationRepository participantRepository,
             MessageRepository messageRepository,
             AppUserRepository appUserRepository,
-            RapportRepository rapportRepository
+            RapportRepository rapportRepository,
+            MessagerieWebSocketService messagerieWebSocketService
     ) {
         this.conversationRepository = conversationRepository;
         this.participantRepository = participantRepository;
         this.messageRepository = messageRepository;
         this.appUserRepository = appUserRepository;
         this.rapportRepository = rapportRepository;
+        this.messagerieWebSocketService = messagerieWebSocketService;
     }
 
     /**
@@ -95,12 +99,22 @@ public class MessagerieService {
         Conversation conversation =
                 new Conversation();
 
-        conversation.setTypeConversation("PRIVEE");
-        conversation.setDateCreation(maintenant);
-        conversation.setDateDerniereActivite(maintenant);
+        conversation.setTypeConversation(
+                "PRIVEE"
+        );
+
+        conversation.setDateCreation(
+                maintenant
+        );
+
+        conversation.setDateDerniereActivite(
+                maintenant
+        );
 
         conversation =
-                conversationRepository.save(conversation);
+                conversationRepository.save(
+                        conversation
+                );
 
         ParticipantConversation participantCreateur =
                 creerParticipant(
@@ -232,13 +246,27 @@ public class MessagerieService {
                 contenuNettoye
         );
 
+        /*
+         * saveAndFlush force l'enregistrement immédiat
+         * avant le calcul des messages non lus.
+         */
         Message messageEnregistre =
-                messageRepository.save(
+                messageRepository.saveAndFlush(
                         message
                 );
 
         mettreAJourDerniereActivite(
                 conversation
+        );
+
+        /*
+         * Envoie une notification WebSocket
+         * aux autres participants.
+         */
+        notifierParticipants(
+                conversation,
+                messageEnregistre,
+                usernameExpediteur
         );
 
         return messageEnregistre;
@@ -329,18 +357,14 @@ public class MessagerieService {
                     AppUser autreUtilisateur =
                             participantRepository
                                     .findByConversationIdConversationAndActifTrue(
-                                            conversation
-                                                    .getIdConversation()
+                                            conversation.getIdConversation()
                                     )
                                     .stream()
                                     .map(
-                                            ParticipantConversation
-                                                    ::getUtilisateur
+                                            ParticipantConversation::getUtilisateur
                                     )
                                     .filter(utilisateur ->
-                                            utilisateur
-                                                    .getUsernameAd()
-                                                    != null
+                                            utilisateur.getUsernameAd() != null
                                                     && !utilisateur
                                                     .getUsernameAd()
                                                     .equalsIgnoreCase(
@@ -357,8 +381,7 @@ public class MessagerieService {
                     Message dernierMessage =
                             messageRepository
                                     .findFirstByConversationIdConversationAndSupprimeFalseOrderByDateEnvoiDesc(
-                                            conversation
-                                                    .getIdConversation()
+                                            conversation.getIdConversation()
                                     )
                                     .orElse(null);
 
@@ -369,8 +392,7 @@ public class MessagerieService {
 
                     boolean dernierMessagePersonnel =
                             dernierMessage != null
-                                    && dernierMessage
-                                    .getExpediteur() != null
+                                    && dernierMessage.getExpediteur() != null
                                     && dernierMessage
                                     .getExpediteur()
                                     .getUsernameAd() != null
@@ -383,25 +405,16 @@ public class MessagerieService {
 
                     LocalDateTime dateAffichee =
                             dernierMessage != null
-                                    && dernierMessage
-                                    .getDateEnvoi() != null
-                                    ? dernierMessage
-                                      .getDateEnvoi()
-                                    : conversation
-                                      .getDateDerniereActivite();
+                                    && dernierMessage.getDateEnvoi() != null
+                                    ? dernierMessage.getDateEnvoi()
+                                    : conversation.getDateDerniereActivite();
 
-                    /*
-                     * Compte les messages non lus
-                     * pour cette conversation précise.
-                     */
                     long nombreMessagesNonLus =
                             messageRepository
                                     .compterMessagesNonLusConversation(
-                                            conversation
-                                                    .getIdConversation(),
+                                            conversation.getIdConversation(),
                                             usernameConnecte,
-                                            participation
-                                                    .getDateDerniereLecture()
+                                            participation.getDateDerniereLecture()
                                     );
 
                     return new ConversationResume(
@@ -550,12 +563,22 @@ public class MessagerieService {
         }
 
         Message messageEnregistre =
-                messageRepository.save(
+                messageRepository.saveAndFlush(
                         message
                 );
 
         mettreAJourDerniereActivite(
                 conversation
+        );
+
+        /*
+         * Envoie une notification WebSocket
+         * aux autres participants.
+         */
+        notifierParticipants(
+                conversation,
+                messageEnregistre,
+                usernameExpediteur
         );
 
         return messageEnregistre;
@@ -616,6 +639,162 @@ public class MessagerieService {
         participantRepository.save(
                 participation
         );
+    }
+
+    /**
+     * Envoie une notification WebSocket
+     * à tous les autres participants actifs.
+     */
+    private void notifierParticipants(
+            Conversation conversation,
+            Message message,
+            String usernameExpediteur
+    ) {
+
+        List<ParticipantConversation> participants =
+                participantRepository
+                        .findByConversationIdConversationAndActifTrue(
+                                conversation.getIdConversation()
+                        );
+
+        for (
+                ParticipantConversation participation
+                : participants
+        ) {
+
+            AppUser destinataire =
+                    participation.getUtilisateur();
+
+            /*
+             * Ignore l'expéditeur du message
+             * et les utilisateurs incorrects.
+             */
+            if (
+                    destinataire == null
+                            || destinataire.getUsernameAd() == null
+                            || destinataire.getUsernameAd().isBlank()
+                            || destinataire
+                            .getUsernameAd()
+                            .equalsIgnoreCase(
+                                    usernameExpediteur
+                            )
+            ) {
+                continue;
+            }
+
+            String usernameDestinataire =
+                    destinataire.getUsernameAd();
+
+            MessageWebSocketEvent evenement =
+                    new MessageWebSocketEvent();
+
+            evenement.setTypeEvenement(
+                    "NOUVEAU_MESSAGE"
+            );
+
+            evenement.setIdConversation(
+                    conversation.getIdConversation()
+            );
+
+            evenement.setIdMessage(
+                    message.getIdMessage()
+            );
+
+            evenement.setTypeMessage(
+                    message.getTypeMessage()
+            );
+
+            evenement.setContenu(
+                    message.getContenu()
+            );
+
+            evenement.setDateEnvoi(
+                    message.getDateEnvoi()
+            );
+
+            evenement.setUsernameExpediteur(
+                    usernameExpediteur
+            );
+
+            AppUser expediteur =
+                    message.getExpediteur();
+
+            if (expediteur != null) {
+
+                String prenom =
+                        expediteur.getPrenom() == null
+                                ? ""
+                                : expediteur
+                                  .getPrenom()
+                                  .trim();
+
+                String nom =
+                        expediteur.getNom() == null
+                                ? ""
+                                : expediteur
+                                  .getNom()
+                                  .trim();
+
+                evenement.setNomExpediteur(
+                        (prenom + " " + nom).trim()
+                );
+            }
+
+            /*
+             * Ajoute les informations du rapport
+             * si le message contient un rapport.
+             */
+            if (message.getRapport() != null) {
+
+                evenement.setIdRapport(
+                        message
+                                .getRapport()
+                                .getIdRapport()
+                );
+
+                evenement.setTitreRapport(
+                        message
+                                .getRapport()
+                                .getTitre()
+                );
+
+                evenement.setFormatExport(
+                        message.getFormatExport()
+                );
+            }
+
+            /*
+             * Calcule les compteurs après
+             * l'enregistrement du message.
+             */
+            long totalNonLus =
+                    messageRepository
+                            .compterMessagesNonLus(
+                                    usernameDestinataire
+                            );
+
+            long nonLusConversation =
+                    messageRepository
+                            .compterMessagesNonLusConversation(
+                                    conversation.getIdConversation(),
+                                    usernameDestinataire,
+                                    participation.getDateDerniereLecture()
+                            );
+
+            evenement.setNombreTotalNonLus(
+                    totalNonLus
+            );
+
+            evenement.setNombreNonLusConversation(
+                    nonLusConversation
+            );
+
+            messagerieWebSocketService
+                    .envoyerNotification(
+                            usernameDestinataire,
+                            evenement
+                    );
+        }
     }
 
     /**
@@ -757,7 +936,7 @@ public class MessagerieService {
                 LocalDateTime.now()
         );
 
-        conversationRepository.save(
+        conversationRepository.saveAndFlush(
                 conversation
         );
     }
@@ -802,7 +981,7 @@ public class MessagerieService {
     }
 
     /**
-     * Recherche un utilisateur par son
+     * Recherche un utilisateur grâce à son
      * username Active Directory.
      */
     private AppUser trouverUtilisateur(
@@ -851,9 +1030,7 @@ public class MessagerieService {
                 maintenant
         );
 
-        participant.setActif(
-                true
-        );
+        participant.setActif(true);
 
         return participant;
     }

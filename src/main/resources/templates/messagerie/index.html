@@ -21,10 +21,18 @@
 
 <body>
 
+<!-- =========================
+     NAVBAR
+     ========================= -->
+
 <div th:replace="~{fragments/navbar :: navbar}">
 </div>
 
 <div class="application-layout">
+
+    <!-- =========================
+         SIDEBAR
+         ========================= -->
 
     <div th:replace="~{fragments/sidebar :: sidebar}">
     </div>
@@ -57,19 +65,23 @@
         </section>
 
         <!-- =========================
-             ALERTES
+             MESSAGE DE SUCCÈS
              ========================= -->
 
         <div class="alert alert-success"
-             th:if="${messageSucces}"
+             th:if="${messageSucces != null}"
              th:text="${messageSucces}">
 
             Opération réalisée avec succès.
 
         </div>
 
+        <!-- =========================
+             MESSAGE D'ERREUR
+             ========================= -->
+
         <div class="alert alert-error"
-             th:if="${messageErreur}"
+             th:if="${messageErreur != null}"
              th:text="${messageErreur}">
 
             Une erreur est survenue.
@@ -77,21 +89,23 @@
         </div>
 
         <!-- =========================
-             RECHERCHE
+             BARRE DE RECHERCHE
              ========================= -->
 
         <section class="messagerie-toolbar">
 
             <div class="conversation-search">
 
-                <span class="search-icon">
+                <span class="search-icon"
+                      aria-hidden="true">
                     ⌕
                 </span>
 
                 <input type="search"
                        id="conversationSearch"
                        placeholder="Rechercher une conversation..."
-                       autocomplete="off">
+                       autocomplete="off"
+                       aria-label="Rechercher une conversation">
 
             </div>
 
@@ -103,11 +117,14 @@
 
         <section class="messagerie-grid">
 
-            <!-- Nouvelle conversation -->
+            <!-- =========================
+                 NOUVELLE CONVERSATION
+                 ========================= -->
 
             <aside class="messagerie-card new-conversation-card">
 
-                <div class="card-icon">
+                <div class="card-icon"
+                     aria-hidden="true">
                     +
                 </div>
 
@@ -156,11 +173,13 @@
                     <button type="submit"
                             class="button-primary conversation-start-button">
 
-                        <span>
+                        <span aria-hidden="true">
                             +
                         </span>
 
-                        Démarrer la conversation
+                        <span>
+                            Démarrer la conversation
+                        </span>
 
                     </button>
 
@@ -191,7 +210,9 @@
                     <!-- Nombre total de conversations -->
 
                     <span class="conversation-count"
-                          th:text="${#lists.size(conversations)}">
+                          th:text="${conversations != null
+                              ? #lists.size(conversations)
+                              : 0}">
 
                         0
 
@@ -199,12 +220,16 @@
 
                 </div>
 
-                <!-- Aucune conversation -->
+                <!-- =========================
+                     AUCUNE CONVERSATION
+                     ========================= -->
 
                 <div class="empty-state"
-                     th:if="${#lists.isEmpty(conversations)}">
+                     th:if="${conversations == null
+                         or #lists.isEmpty(conversations)}">
 
-                    <div class="empty-icon">
+                    <div class="empty-icon"
+                         aria-hidden="true">
                         ✉
                     </div>
 
@@ -218,28 +243,32 @@
 
                 </div>
 
-                <!-- Conversations disponibles -->
+                <!-- =========================
+                     CONVERSATIONS DISPONIBLES
+                     ========================= -->
 
                 <div class="conversation-list"
                      id="conversationList"
-                     th:unless="${#lists.isEmpty(conversations)}">
+                     th:if="${conversations != null
+                         and !#lists.isEmpty(conversations)}">
 
                     <a class="conversation-item"
                        th:each="conversation : ${conversations}"
 
-                       th:classappend="${
-                            conversation.nombreMessagesNonLus > 0
-                            ? ' conversation-item-unread'
-                            : ''
-                       }"
+                       th:classappend="${conversation.nombreMessagesNonLus > 0
+                           ? ' conversation-item-unread'
+                           : ''}"
 
                        th:href="@{/messagerie/conversations/{id}(
-                            id=${conversation.idConversation}
+                           id=${conversation.idConversation}
                        )}"
 
-                       th:attr="data-contact=${conversation.nomCompletContact}">
+                       th:attr="
+                           data-contact=${conversation.nomCompletContact},
+                           data-conversation-id=${conversation.idConversation}
+                       ">
 
-                        <!-- Avatar -->
+                        <!-- Avatar du contact -->
 
                         <div class="conversation-avatar">
 
@@ -249,9 +278,11 @@
 
                         </div>
 
-                        <!-- Informations -->
+                        <!-- Informations de la conversation -->
 
                         <div class="conversation-information">
+
+                            <!-- Nom, heure et compteur -->
 
                             <div class="conversation-main-line">
 
@@ -264,24 +295,23 @@
                                     <!-- Heure du dernier message -->
 
                                     <time th:if="${conversation.dateDerniereActivite != null}"
+                                          th:datetime="${conversation.dateDerniereActivite}"
                                           th:text="${#temporals.format(
-                                                conversation.dateDerniereActivite,
-                                                'HH:mm'
+                                              conversation.dateDerniereActivite,
+                                              'HH:mm'
                                           )}">
 
                                         17:51
 
                                     </time>
 
-                                    <!-- Compteur non lu -->
+                                    <!-- Nombre de messages non lus -->
 
                                     <span class="conversation-unread-badge"
                                           th:if="${conversation.nombreMessagesNonLus > 0}"
-                                          th:text="${
-                                                conversation.nombreMessagesNonLus > 99
-                                                ? '99+'
-                                                : conversation.nombreMessagesNonLus
-                                          }">
+                                          th:text="${conversation.nombreMessagesNonLus > 99
+                                              ? '99+'
+                                              : conversation.nombreMessagesNonLus}">
 
                                         2
 
@@ -290,6 +320,8 @@
                                 </div>
 
                             </div>
+
+                            <!-- Aperçu du dernier message -->
 
                             <div class="conversation-secondary-line">
 
@@ -308,7 +340,8 @@
 
                                 </p>
 
-                                <span class="conversation-arrow">
+                                <span class="conversation-arrow"
+                                      aria-hidden="true">
                                     ›
                                 </span>
 
@@ -327,6 +360,25 @@
     </main>
 
 </div>
+
+<!-- =========================
+     JAVASCRIPT STOMP
+     ========================= -->
+
+<script th:src="@{/webjars/stomp__stompjs/7.2.1/bundles/stomp.umd.min.js}">
+</script>
+
+<!-- =========================
+     WEBSOCKET DE LA MESSAGERIE
+     ========================= -->
+
+<script th:src="@{/js/messagerie-websocket.js}"
+        defer>
+</script>
+
+<!-- =========================
+     JAVASCRIPT NORMAL
+     ========================= -->
 
 <script th:src="@{/js/messagerie.js}"
         defer>

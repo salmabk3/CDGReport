@@ -9,6 +9,14 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
+    <!-- Token CSRF utilisé par fetch pour marquer la conversation comme lue -->
+
+    <meta name="_csrf"
+          th:content="${_csrf.token}">
+
+    <meta name="_csrf_header"
+          th:content="${_csrf.headerName}">
+
     <title>Conversation - CDGReport</title>
 
     <link rel="stylesheet"
@@ -21,17 +29,31 @@
 
 <body>
 
+<!-- =========================
+     NAVBAR
+     ========================= -->
+
 <div th:replace="~{fragments/navbar :: navbar}">
 </div>
 
 <div class="application-layout">
+
+    <!-- =========================
+         SIDEBAR
+         ========================= -->
 
     <div th:replace="~{fragments/sidebar :: sidebar}">
     </div>
 
     <main class="main-content">
 
-        <section class="conversation-page">
+        <!--
+            data-conversation-id permet à JavaScript
+            de reconnaître la conversation actuellement ouverte.
+        -->
+
+        <section class="conversation-page"
+                 th:attr="data-conversation-id=${conversation.idConversation}">
 
             <!-- =========================
                  EN-TÊTE DE LA CONVERSATION
@@ -42,7 +64,9 @@
                 <a th:href="@{/messagerie}"
                    class="back-link"
                    aria-label="Retour à la messagerie">
+
                     ←
+
                 </a>
 
                 <div class="conversation-contact-avatar">
@@ -60,7 +84,9 @@
                             1
                         )
                     }">
+
                         TA
+
                     </span>
 
                 </div>
@@ -72,7 +98,9 @@
                         + ' '
                         + autreParticipant.nom
                     }">
+
                         Test Admin
+
                     </h1>
 
                     <p>
@@ -88,7 +116,7 @@
                  ========================= -->
 
             <div class="alert alert-success"
-                 th:if="${messageSucces}"
+                 th:if="${messageSucces != null}"
                  th:text="${messageSucces}">
 
                 Opération réalisée avec succès.
@@ -96,7 +124,7 @@
             </div>
 
             <div class="alert alert-error"
-                 th:if="${messageErreur}"
+                 th:if="${messageErreur != null}"
                  th:text="${messageErreur}">
 
                 Une erreur est survenue.
@@ -104,15 +132,17 @@
             </div>
 
             <!-- =========================
-                 LISTE DES MESSAGES
+                 CONTENEUR DES MESSAGES
                  ========================= -->
 
-            <section class="messages-container">
+            <section class="messages-container"
+                     id="messagesContainer">
 
                 <!-- Aucun message -->
 
                 <div class="empty-state"
-                     th:if="${#lists.isEmpty(messages)}">
+                     id="messagesEmptyState"
+                     th:if="${messages == null or #lists.isEmpty(messages)}">
 
                     <p>
                         Aucun message dans cette conversation.
@@ -124,13 +154,20 @@
 
                 </div>
 
-                <!-- Messages disponibles -->
+                <!--
+                    Cette liste reste toujours présente,
+                    même lorsqu'il n'existe aucun message.
+                    JavaScript peut ainsi ajouter le premier message reçu.
+                -->
 
                 <div class="messages-list"
-                     th:unless="${#lists.isEmpty(messages)}">
+                     id="messagesList">
 
-                    <article th:each="message : ${messages}"
-                             class="message-row"
+                    <article class="message-row"
+                             th:each="message : ${messages}"
+
+                             th:attr="data-message-id=${message.idMessage}"
+
                              th:classappend="${
                                 #strings.equalsIgnoreCase(
                                     message.expediteur.usernameAd,
@@ -151,6 +188,7 @@
                                         usernameConnecte
                                     )
                                  }"
+
                                  th:text="${
                                     message.expediteur.prenom
                                     + ' '
@@ -169,13 +207,16 @@
                                         message.contenu
                                     )
                                }"
+
                                th:text="${message.contenu}">
 
                                 Contenu du message
 
                             </p>
 
-                            <!-- Rapport partagé -->
+                            <!-- =========================
+                                 RAPPORT PARTAGÉ
+                                 ========================= -->
 
                             <div class="shared-report"
                                  th:if="${message.rapport != null}">
@@ -200,8 +241,12 @@
 
                                 <a class="shared-report-download"
                                    th:if="${
-                                        message.formatExport == 'CSV'
+                                        #strings.equalsIgnoreCase(
+                                            message.formatExport,
+                                            'CSV'
+                                        )
                                    }"
+
                                    th:href="@{/rapports/{id}/export/csv(
                                         id=${message.rapport.idRapport}
                                    )}">
@@ -214,8 +259,12 @@
 
                                 <a class="shared-report-download"
                                    th:if="${
-                                        message.formatExport == 'EXCEL'
+                                        #strings.equalsIgnoreCase(
+                                            message.formatExport,
+                                            'EXCEL'
+                                        )
                                    }"
+
                                    th:href="@{/rapports/{id}/export/excel(
                                         id=${message.rapport.idRapport}
                                    )}">
@@ -228,8 +277,12 @@
 
                                 <a class="shared-report-download"
                                    th:if="${
-                                        message.formatExport == 'PDF'
+                                        #strings.equalsIgnoreCase(
+                                            message.formatExport,
+                                            'PDF'
+                                        )
                                    }"
+
                                    th:href="@{/rapports/{id}/export/pdf(
                                         id=${message.rapport.idRapport}
                                    )}">
@@ -240,7 +293,9 @@
 
                             </div>
 
-                            <!-- Date du message -->
+                            <!-- =========================
+                                 DATE DU MESSAGE
+                                 ========================= -->
 
                             <div class="message-time">
 
@@ -272,7 +327,7 @@
             </section>
 
             <!-- =========================
-                 FORMULAIRE DE MESSAGE
+                 FORMULAIRE D'ENVOI
                  ========================= -->
 
             <form class="message-form"
@@ -474,6 +529,25 @@
     </div>
 
 </div>
+
+<!-- =========================
+     CLIENT STOMP
+     ========================= -->
+
+<script th:src="@{/webjars/stomp__stompjs/7.2.1/bundles/stomp.umd.min.js}">
+</script>
+
+<!-- =========================
+     WEBSOCKET
+     ========================= -->
+
+<script th:src="@{/js/messagerie-websocket.js}"
+        defer>
+</script>
+
+<!-- =========================
+     JAVASCRIPT DE LA PAGE
+     ========================= -->
 
 <script th:src="@{/js/messagerie.js}"
         defer>

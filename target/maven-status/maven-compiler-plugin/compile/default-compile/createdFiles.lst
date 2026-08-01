@@ -5,9 +5,11 @@ com\example\cdgreport\service\AppUserService.class
 com\example\cdgreport\service\MenuService.class
 com\example\cdgreport\entity\ParticipantConversation.class
 com\example\cdgreport\config\ActiveDirectoryConfig.class
+com\example\cdgreport\dto\MessageWebSocketEvent.class
 com\example\cdgreport\entity\Message.class
 com\example\cdgreport\service\SourceDonneesService.class
 com\example\cdgreport\repository\SourceDonneesRepository.class
+com\example\cdgreport\service\MessagerieWebSocketService.class
 com\example\cdgreport\controller\AdminRapportController$1.class
 com\example\cdgreport\repository\ParticipantConversationRepository.class
 com\example\cdgreport\repository\SousMenuRepository.class
@@ -39,5 +41,6 @@ com\example\cdgreport\controller\DashboardController.class
 com\example\cdgreport\service\MessagerieService.class
 com\example\cdgreport\controller\ProfileController.class
 com\example\cdgreport\controller\NavigationControllerAdvice.class
+com\example\cdgreport\config\WebSocketConfig.class
 com\example\cdgreport\entity\ParticipantConversationId.class
 com\example\cdgreport\controller\AdminRapportController.class

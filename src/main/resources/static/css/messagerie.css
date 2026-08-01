@@ -1002,3 +1002,42 @@ body.modal-open {
     color: var(--text);
     font-weight: 600;
 }
+.message-report-preview {
+    margin-top: 10px;
+    padding: 10px 12px;
+
+    border: 1px solid var(--border);
+    border-radius: 10px;
+
+    background: #f7f9fc;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.message-report-preview strong {
+    min-width: 0;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    color: var(--text);
+    font-size: 12px;
+}
+
+.message-report-format {
+    padding: 3px 7px;
+
+    border-radius: 999px;
+
+    background: var(--primary-light);
+    color: var(--primary);
+
+    flex-shrink: 0;
+
+    font-size: 10px;
+    font-weight: 800;
+}

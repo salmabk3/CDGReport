@@ -19,6 +19,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ResponseBody;
+
+import java.util.Map;
 import java.util.List;
 
 @Controller
@@ -407,5 +411,40 @@ public class MessagerieController {
 
         return "redirect:/messagerie/conversations/"
                 + idConversation;
+    }
+
+    /**
+     * Marque une conversation comme lue depuis JavaScript.
+     */
+    /*Cet endpoint sera appelé automatiquement lorsque l’utilisateur reçoit un message
+    *alors qu’il regarde déjà la conversation.
+    */
+    @PostMapping("/conversations/{id}/lecture")
+    @ResponseBody
+    public ResponseEntity<Map<String, Long>>
+    marquerConversationCommeLue(
+            @PathVariable("id") Long idConversation,
+            Authentication authentication
+    ) {
+
+        String usernameAd =
+                authentication.getName();
+
+        messagerieService.marquerConversationCommeLue(
+                idConversation,
+                usernameAd
+        );
+
+        long nombreTotalNonLus =
+                messagerieService.compterMessagesNonLus(
+                        usernameAd
+                );
+
+        return ResponseEntity.ok(
+                Map.of(
+                        "nombreTotalNonLus",
+                        nombreTotalNonLus
+                )
+        );
     }
 }

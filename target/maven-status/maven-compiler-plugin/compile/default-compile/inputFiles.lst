@@ -1,6 +1,7 @@
 E:\Bureau\Salma\Stage PFA\CDGReport\src\main\java\com\example\cdgreport\CDGReportApplication.java
 E:\Bureau\Salma\Stage PFA\CDGReport\src\main\java\com\example\cdgreport\config\ActiveDirectoryConfig.java
 E:\Bureau\Salma\Stage PFA\CDGReport\src\main\java\com\example\cdgreport\config\SecurityConfig.java
+E:\Bureau\Salma\Stage PFA\CDGReport\src\main\java\com\example\cdgreport\config\WebSocketConfig.java
 E:\Bureau\Salma\Stage PFA\CDGReport\src\main\java\com\example\cdgreport\controller\AdminRapportController.java
 E:\Bureau\Salma\Stage PFA\CDGReport\src\main\java\com\example\cdgreport\controller\AdminSourceController.java
 E:\Bureau\Salma\Stage PFA\CDGReport\src\main\java\com\example\cdgreport\controller\AuthenticationController.java
@@ -13,6 +14,7 @@ E:\Bureau\Salma\Stage PFA\CDGReport\src\main\java\com\example\cdgreport\controll
 E:\Bureau\Salma\Stage PFA\CDGReport\src\main\java\com\example\cdgreport\controller\RapportExportController.java
 E:\Bureau\Salma\Stage PFA\CDGReport\src\main\java\com\example\cdgreport\controller\UserRapportController.java
 E:\Bureau\Salma\Stage PFA\CDGReport\src\main\java\com\example\cdgreport\dto\ConversationResume.java
+E:\Bureau\Salma\Stage PFA\CDGReport\src\main\java\com\example\cdgreport\dto\MessageWebSocketEvent.java
 E:\Bureau\Salma\Stage PFA\CDGReport\src\main\java\com\example\cdgreport\entity\AppUser.java
 E:\Bureau\Salma\Stage PFA\CDGReport\src\main\java\com\example\cdgreport\entity\Conversation.java
 E:\Bureau\Salma\Stage PFA\CDGReport\src\main\java\com\example\cdgreport\entity\Menu.java
@@ -33,6 +35,7 @@ E:\Bureau\Salma\Stage PFA\CDGReport\src\main\java\com\example\cdgreport\reposito
 E:\Bureau\Salma\Stage PFA\CDGReport\src\main\java\com\example\cdgreport\service\AppUserService.java
 E:\Bureau\Salma\Stage PFA\CDGReport\src\main\java\com\example\cdgreport\service\MenuService.java
 E:\Bureau\Salma\Stage PFA\CDGReport\src\main\java\com\example\cdgreport\service\MessagerieService.java
+E:\Bureau\Salma\Stage PFA\CDGReport\src\main\java\com\example\cdgreport\service\MessagerieWebSocketService.java
 E:\Bureau\Salma\Stage PFA\CDGReport\src\main\java\com\example\cdgreport\service\RapportExecutionService.java
 E:\Bureau\Salma\Stage PFA\CDGReport\src\main\java\com\example\cdgreport\service\RapportExportService.java
 E:\Bureau\Salma\Stage PFA\CDGReport\src\main\java\com\example\cdgreport\service\RapportService.java
