@@ -1,6 +1,7 @@
 package com.example.cdgreport.controller;
 
 import com.example.cdgreport.dto.ConversationResume;
+import com.example.cdgreport.dto.MessageWebSocketEvent;
 import com.example.cdgreport.entity.AppUser;
 import com.example.cdgreport.entity.Conversation;
 import com.example.cdgreport.entity.Message;
@@ -9,21 +10,15 @@ import com.example.cdgreport.entity.Rapport;
 import com.example.cdgreport.repository.AppUserRepository;
 import com.example.cdgreport.repository.RapportRepository;
 import com.example.cdgreport.service.MessagerieService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.ResponseBody;
-
-import java.util.Map;
 import java.util.List;
+import java.util.Map;
 
 @Controller
 @RequestMapping("/messagerie")
@@ -217,10 +212,6 @@ public class MessagerieController {
                                     usernameAd
                             );
 
-            /*
-             * Recherche l'utilisateur connecté
-             * dans la base de données.
-             */
             AppUser utilisateurConnecte =
                     appUserRepository
                             .findByUsernameAdIgnoreCase(
@@ -232,10 +223,6 @@ public class MessagerieController {
                                     )
                             );
 
-            /*
-             * Détermine les rapports partageables
-             * selon le type de l'utilisateur.
-             */
             List<Rapport> rapportsPartageables;
 
             if (
@@ -245,11 +232,6 @@ public class MessagerieController {
                     )
             ) {
 
-                /*
-                 * Une DSI peut partager uniquement
-                 * les rapports disponibles
-                 * qu'elle a traités.
-                 */
                 rapportsPartageables =
                         rapportRepository
                                 .findByStatutAndTraitantUsernameAdOrderByDateResultatDesc(
@@ -259,10 +241,6 @@ public class MessagerieController {
 
             } else {
 
-                /*
-                 * Un employé peut partager uniquement
-                 * ses propres rapports disponibles.
-                 */
                 rapportsPartageables =
                         rapportRepository
                                 .findByStatutAndDemandeurUsernameAdOrderByDateResultatDesc(
@@ -318,7 +296,10 @@ public class MessagerieController {
     }
 
     /**
-     * Envoie un message texte.
+     * Ancien envoi classique.
+     *
+     * Cet endpoint peut être conservé
+     * comme solution de secours.
      */
     @PostMapping("/conversations/{id}/messages")
     public String envoyerMessage(
@@ -355,6 +336,60 @@ public class MessagerieController {
 
         return "redirect:/messagerie/conversations/"
                 + idConversation;
+    }
+
+    /**
+     * Envoie un message depuis JavaScript.
+     *
+     * Cet endpoint ne redirige pas.
+     * Il retourne le message enregistré en JSON.
+     */
+    @PostMapping("/conversations/{id}/messages/api")
+    @ResponseBody
+    public ResponseEntity<?> envoyerMessageApi(
+            @PathVariable("id")
+            Long idConversation,
+
+            @RequestParam("contenu")
+            String contenu,
+
+            Authentication authentication
+    ) {
+
+        try {
+
+            Message messageEnregistre =
+                    messagerieService
+                            .envoyerMessageTexte(
+                                    idConversation,
+                                    authentication.getName(),
+                                    contenu
+                            );
+
+            MessageWebSocketEvent reponse =
+                    messagerieService
+                            .creerEvenementMessage(
+                                    messageEnregistre
+                            );
+
+            return ResponseEntity.ok(
+                    reponse
+            );
+
+        } catch (
+                IllegalArgumentException
+                | SecurityException exception
+        ) {
+
+            return ResponseEntity
+                    .badRequest()
+                    .body(
+                            Map.of(
+                                    "message",
+                                    exception.getMessage()
+                            )
+                    );
+        }
     }
 
     /**
@@ -414,31 +449,37 @@ public class MessagerieController {
     }
 
     /**
-     * Marque une conversation comme lue depuis JavaScript.
+     * Marque une conversation comme lue
+     * depuis JavaScript.
+     *
+     * Cet endpoint est appelé lorsqu'un message
+     * arrive pendant que l'utilisateur consulte
+     * déjà la conversation.
      */
-    /*Cet endpoint sera appelé automatiquement lorsque l’utilisateur reçoit un message
-    *alors qu’il regarde déjà la conversation.
-    */
     @PostMapping("/conversations/{id}/lecture")
     @ResponseBody
     public ResponseEntity<Map<String, Long>>
     marquerConversationCommeLue(
-            @PathVariable("id") Long idConversation,
+            @PathVariable("id")
+            Long idConversation,
+
             Authentication authentication
     ) {
 
         String usernameAd =
                 authentication.getName();
 
-        messagerieService.marquerConversationCommeLue(
-                idConversation,
-                usernameAd
-        );
-
-        long nombreTotalNonLus =
-                messagerieService.compterMessagesNonLus(
+        messagerieService
+                .marquerConversationCommeLue(
+                        idConversation,
                         usernameAd
                 );
+
+        long nombreTotalNonLus =
+                messagerieService
+                        .compterMessagesNonLus(
+                                usernameAd
+                        );
 
         return ResponseEntity.ok(
                 Map.of(

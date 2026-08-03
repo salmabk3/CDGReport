@@ -372,6 +372,159 @@ function ajouterMessageRecu(evenement) {
 }
 
 /**
+ * Ajoute directement la bulle bleue
+ * du message envoyé par l'utilisateur connecté.
+ */
+function ajouterMessageEnvoye(evenement) {
+
+    const listeMessages =
+        document.getElementById(
+            "messagesList"
+        );
+
+    if (!listeMessages) {
+        return;
+    }
+
+    /*
+     * Évite d'ajouter deux fois
+     * le même message.
+     */
+    if (evenement.idMessage != null) {
+
+        const messageExistant =
+            listeMessages.querySelector(
+                '[data-message-id="'
+                + CSS.escape(
+                    String(evenement.idMessage)
+                )
+                + '"]'
+            );
+
+        if (messageExistant) {
+            return;
+        }
+    }
+
+    /*
+     * Supprime l'état vide.
+     */
+    const etatVide =
+        document.getElementById(
+            "messagesEmptyState"
+        );
+
+    if (etatVide) {
+        etatVide.remove();
+    }
+
+    /*
+     * Création de la ligne du message.
+     */
+    const ligneMessage =
+        document.createElement(
+            "article"
+        );
+
+    ligneMessage.className =
+        "message-row message-row-own";
+
+    if (evenement.idMessage != null) {
+
+        ligneMessage.dataset.messageId =
+            String(
+                evenement.idMessage
+            );
+    }
+
+    /*
+     * Création de la bulle bleue.
+     */
+    const bulleMessage =
+        document.createElement(
+            "div"
+        );
+
+    bulleMessage.className =
+        "message-bubble";
+
+    /*
+     * Contenu texte.
+     */
+    if (
+        evenement.contenu
+        && evenement.contenu.trim() !== ""
+    ) {
+
+        const contenu =
+            document.createElement(
+                "p"
+            );
+
+        contenu.textContent =
+            evenement.contenu;
+
+        bulleMessage.appendChild(
+            contenu
+        );
+    }
+
+    /*
+     * Rapport partagé.
+     */
+    if (evenement.idRapport != null) {
+
+        const rapport =
+            creerBlocRapportPartage(
+                evenement
+            );
+
+        bulleMessage.appendChild(
+            rapport
+        );
+    }
+
+    /*
+     * Date et heure.
+     */
+    const dateMessage =
+        document.createElement(
+            "div"
+        );
+
+    dateMessage.className =
+        "message-time";
+
+    const dateTexte =
+        document.createElement(
+            "span"
+        );
+
+    dateTexte.textContent =
+        formaterDateMessage(
+            evenement.dateEnvoi
+        );
+
+    dateMessage.appendChild(
+        dateTexte
+    );
+
+    bulleMessage.appendChild(
+        dateMessage
+    );
+
+    ligneMessage.appendChild(
+        bulleMessage
+    );
+
+    listeMessages.appendChild(
+        ligneMessage
+    );
+
+    faireDefilerMessagesVersLeBas();
+}
+
+/**
  * Crée le bloc d'un rapport partagé.
  */
 function creerBlocRapportPartage(evenement) {

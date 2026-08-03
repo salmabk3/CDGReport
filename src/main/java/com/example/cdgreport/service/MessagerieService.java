@@ -642,6 +642,58 @@ public class MessagerieService {
     }
 
     /**
+     * Transforme un message enregistré
+     * en objet DTO utilisable par JavaScript
+     * et par WebSocket.
+     */
+    @Transactional(readOnly = true)
+    public MessageWebSocketEvent creerEvenementMessage(Message message) {
+
+        if(message == null) {
+            throw new IllegalArgumentException("Le message est obligatoire");
+        }
+
+        MessageWebSocketEvent evenement= new MessageWebSocketEvent();
+        evenement.setTypeEvenement("NOUVEAU_MESSAGE");
+        evenement.setIdMessage(message.getIdMessage());
+        evenement.setTypeMessage(message.getTypeMessage());
+        evenement.setContenu(message.getContenu());
+        evenement.setDateEnvoi(message.getDateEnvoi());
+
+        //infos de la conversation
+        if (message.getConversation() !=null){
+            evenement.setIdConversation(message.getConversation().getIdConversation());
+
+        }
+
+        //infos de l'expéditeur
+        AppUser expediteur=message.getExpediteur();
+
+        if(expediteur!=null){
+            evenement.setUsernameExpediteur(expediteur.getUsernameAd());
+
+            String prenom= expediteur.getPrenom()==null ? "" : expediteur.getPrenom().trim();
+            String nom=expediteur.getNom()==null ? "" : expediteur.getNom().trim();
+
+            evenement.setNomExpediteur((prenom+" "+nom).trim());
+
+        }
+
+        //infos du rapport lorsque le message contient un rapport
+        if(message.getRapport() !=null){
+            evenement.setIdRapport(message.getRapport().getIdRapport());
+            evenement.setTitreRapport(message.getRapport().getTitre());
+            evenement.setFormatExport(message.getFormatExport());
+
+        }
+
+        return evenement;
+
+    }
+
+
+
+    /**
      * Envoie une notification WebSocket
      * à tous les autres participants actifs.
      */
@@ -651,121 +703,64 @@ public class MessagerieService {
             String usernameExpediteur
     ) {
 
+        if (
+                conversation == null
+                        || conversation.getIdConversation() == null
+                        || message == null
+                        || usernameExpediteur == null
+                        || usernameExpediteur.isBlank()
+        ) {
+            return;
+        }
+
         List<ParticipantConversation> participants =
                 participantRepository
                         .findByConversationIdConversationAndActifTrue(
                                 conversation.getIdConversation()
                         );
 
-        for (
-                ParticipantConversation participation
-                : participants
-        ) {
+        for (ParticipantConversation participation : participants) {
 
-            AppUser destinataire =
-                    participation.getUtilisateur();
-
-            /*
-             * Ignore l'expéditeur du message
-             * et les utilisateurs incorrects.
-             */
             if (
-                    destinataire == null
-                            || destinataire.getUsernameAd() == null
-                            || destinataire.getUsernameAd().isBlank()
-                            || destinataire
-                            .getUsernameAd()
-                            .equalsIgnoreCase(
-                                    usernameExpediteur
-                            )
+                    participation == null
+                            || participation.getUtilisateur() == null
             ) {
                 continue;
             }
 
+            AppUser destinataire =
+                    participation.getUtilisateur();
+
             String usernameDestinataire =
                     destinataire.getUsernameAd();
 
-            MessageWebSocketEvent evenement =
-                    new MessageWebSocketEvent();
-
-            evenement.setTypeEvenement(
-                    "NOUVEAU_MESSAGE"
-            );
-
-            evenement.setIdConversation(
-                    conversation.getIdConversation()
-            );
-
-            evenement.setIdMessage(
-                    message.getIdMessage()
-            );
-
-            evenement.setTypeMessage(
-                    message.getTypeMessage()
-            );
-
-            evenement.setContenu(
-                    message.getContenu()
-            );
-
-            evenement.setDateEnvoi(
-                    message.getDateEnvoi()
-            );
-
-            evenement.setUsernameExpediteur(
-                    usernameExpediteur
-            );
-
-            AppUser expediteur =
-                    message.getExpediteur();
-
-            if (expediteur != null) {
-
-                String prenom =
-                        expediteur.getPrenom() == null
-                                ? ""
-                                : expediteur
-                                  .getPrenom()
-                                  .trim();
-
-                String nom =
-                        expediteur.getNom() == null
-                                ? ""
-                                : expediteur
-                                  .getNom()
-                                  .trim();
-
-                evenement.setNomExpediteur(
-                        (prenom + " " + nom).trim()
-                );
-            }
-
             /*
-             * Ajoute les informations du rapport
-             * si le message contient un rapport.
+             * Ignore les participants incorrects
+             * ainsi que l'expéditeur du message.
              */
-            if (message.getRapport() != null) {
-
-                evenement.setIdRapport(
-                        message
-                                .getRapport()
-                                .getIdRapport()
-                );
-
-                evenement.setTitreRapport(
-                        message
-                                .getRapport()
-                                .getTitre()
-                );
-
-                evenement.setFormatExport(
-                        message.getFormatExport()
-                );
+            if (
+                    usernameDestinataire == null
+                            || usernameDestinataire.isBlank()
+                            || usernameDestinataire.equalsIgnoreCase(
+                            usernameExpediteur
+                    )
+            ) {
+                continue;
             }
 
             /*
-             * Calcule les compteurs après
-             * l'enregistrement du message.
+             * Création du DTO commun contenant
+             * les informations du message,
+             * de l'expéditeur et du rapport éventuel.
+             */
+            MessageWebSocketEvent evenement =
+                    creerEvenementMessage(
+                            message
+                    );
+
+            /*
+             * Compte tous les messages non lus
+             * du destinataire.
              */
             long totalNonLus =
                     messageRepository
@@ -773,6 +768,10 @@ public class MessagerieService {
                                     usernameDestinataire
                             );
 
+            /*
+             * Compte les messages non lus
+             * uniquement dans cette conversation.
+             */
             long nonLusConversation =
                     messageRepository
                             .compterMessagesNonLusConversation(
@@ -789,6 +788,10 @@ public class MessagerieService {
                     nonLusConversation
             );
 
+            /*
+             * Envoie l'événement uniquement
+             * à l'utilisateur destinataire.
+             */
             messagerieWebSocketService
                     .envoyerNotification(
                             usernameDestinataire,

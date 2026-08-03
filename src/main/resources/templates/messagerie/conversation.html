@@ -331,9 +331,9 @@
                  ========================= -->
 
             <form class="message-form"
-                  th:action="@{/messagerie/conversations/{id}/messages(
-                      id=${conversation.idConversation}
-                  )}"
+                  id="messageForm"
+                  th:action="@{/messagerie/conversations/{id}/messages/api(
+          id=${conversation.idConversation})}"
                   method="post">
 
                 <button type="button"

@@ -1041,3 +1041,169 @@ body.modal-open {
     font-size: 10px;
     font-weight: 800;
 }
+/* =========================
+   RAPPORT PARTAGÉ DANS UN MESSAGE
+   ========================= */
+
+.shared-report {
+    box-sizing: border-box;
+
+    width: min(100%, 420px);
+    margin-top: 10px;
+    padding: 12px;
+
+    border: 1px solid #d8e2ec;
+    border-radius: 12px;
+
+    background: #f8fafc;
+
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 11px;
+}
+
+.shared-report-icon {
+    width: 42px;
+    height: 42px;
+
+    border-radius: 10px;
+
+    background: var(--primary);
+    color: white;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.shared-report-information {
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.shared-report-information strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 750;
+}
+
+.shared-report-information small {
+    width: fit-content;
+    padding: 3px 7px;
+
+    border-radius: 999px;
+
+    background: var(--primary-light);
+    color: var(--primary);
+
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.shared-report-download {
+    min-height: 34px;
+    padding: 0 11px;
+
+    border: 1px solid var(--primary);
+    border-radius: 9px;
+
+    color: var(--primary);
+    text-decoration: none;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    font-size: 11px;
+    font-weight: 750;
+
+    transition:
+            background 0.2s,
+            color 0.2s,
+            transform 0.2s;
+}
+
+.shared-report-download:hover {
+    background: var(--primary);
+    color: white;
+
+    transform: translateY(-1px);
+}
+
+/* Rapport dans un message envoyé par l'utilisateur */
+
+.message-row-own .shared-report {
+    border-color: rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.message-row-own .shared-report-icon {
+    background: white;
+    color: var(--primary);
+}
+
+.message-row-own .shared-report-information strong {
+    color: white;
+}
+
+.message-row-own .shared-report-information small {
+    background: rgba(255, 255, 255, 0.18);
+    color: white;
+}
+
+.message-row-own .shared-report-download {
+    border-color: rgba(255, 255, 255, 0.75);
+    color: white;
+}
+
+.message-row-own .shared-report-download:hover {
+    background: white;
+    color: var(--primary);
+}
+
+/* Évite que le texte du rapport déborde */
+
+.message-bubble {
+    min-width: 0;
+}
+
+.shared-report-information,
+.shared-report-information strong {
+    min-width: 0;
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+
+    .shared-report {
+        grid-template-columns: 38px minmax(0, 1fr);
+    }
+
+    .shared-report-icon {
+        width: 38px;
+        height: 38px;
+    }
+
+    .shared-report-download {
+        width: 100%;
+
+        grid-column: 1 / -1;
+    }
+}
