@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="fr"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Rapports partagés - CDGReport</title>
+
+    <link rel="stylesheet"
+          th:href="@{/css/dashboard.css}">
+
+    <link rel="stylesheet"
+          th:href="@{/css/shared-reports.css}">
+
+</head>
+
+<body>
+
+<!-- =========================
+     NAVBAR
+     ========================= -->
+
+<div th:replace="~{fragments/navbar :: navbar}">
+</div>
+
+<div class="application-layout">
+
+    <!-- =========================
+         SIDEBAR
+         ========================= -->
+
+    <div th:replace="~{fragments/sidebar :: sidebar}">
+    </div>
+
+    <main class="main-content">
+
+        <!-- =========================
+             EN-TÊTE
+             ========================= -->
+
+        <section class="shared-reports-header">
+
+            <div>
+
+                <p class="page-label">
+                    Collaboration
+                </p>
+
+                <h1>
+                    Rapports partagés avec moi
+                </h1>
+
+                <p>
+                    Consultez les rapports auxquels d’autres
+                    utilisateurs vous ont accordé un accès.
+                </p>
+
+            </div>
+
+            <a th:href="@{/shared-reports/sent}"
+               class="button-primary">
+
+                Gérer mes partages
+
+            </a>
+
+        </section>
+
+        <!-- =========================
+             MESSAGE DE SUCCÈS
+             ========================= -->
+
+        <div class="alert alert-success"
+             th:if="${messageSucces != null}"
+             th:text="${messageSucces}">
+
+            Opération réalisée avec succès.
+
+        </div>
+
+        <!-- =========================
+             MESSAGE D'ERREUR
+             ========================= -->
+
+        <div class="alert alert-error"
+             th:if="${messageErreur != null}"
+             th:text="${messageErreur}">
+
+            Une erreur est survenue.
+
+        </div>
+
+        <!-- =========================
+             OUTILS DE RECHERCHE
+             ========================= -->
+
+        <section class="shared-reports-toolbar">
+
+            <div class="shared-report-search">
+
+                <span class="search-icon"
+                      aria-hidden="true">
+                    ⌕
+                </span>
+
+                <input type="search"
+                       id="sharedReportSearch"
+                       placeholder="Rechercher un rapport..."
+                       autocomplete="off"
+                       aria-label="Rechercher un rapport partagé">
+
+            </div>
+
+            <div class="shared-reports-counter">
+
+                <span th:text="${partages != null
+                    ? #lists.size(partages)
+                    : 0}">
+                    0
+                </span>
+
+                <span>
+                    rapport(s)
+                </span>
+
+            </div>
+
+        </section>
+
+        <!-- =========================
+             ÉTAT VIDE
+             ========================= -->
+
+        <section class="shared-reports-empty"
+                 th:if="${partages == null
+                     or #lists.isEmpty(partages)}">
+
+            <div class="shared-reports-empty-icon"
+                 aria-hidden="true">
+                ⇄
+            </div>
+
+            <h2>
+                Aucun rapport partagé
+            </h2>
+
+            <p>
+                Aucun utilisateur ne vous a encore accordé
+                l’accès à un rapport.
+            </p>
+
+        </section>
+
+        <!-- =========================
+             LISTE DES RAPPORTS
+             ========================= -->
+
+        <section class="shared-reports-grid"
+                 id="sharedReportsGrid"
+                 th:if="${partages != null
+                     and !#lists.isEmpty(partages)}">
+
+            <article class="shared-report-card"
+                     th:each="partage : ${partages}"
+
+                     th:attr="
+                        data-report-title=${partage.rapport.titre},
+                        data-shared-by=${
+                            partage.partageur.prenom
+                            + ' '
+                            + partage.partageur.nom
+                        }
+                     ">
+
+                <!-- En-tête de la carte -->
+
+                <div class="shared-report-card-header">
+
+                    <div class="shared-report-card-icon">
+                        R
+                    </div>
+
+                    <div class="shared-report-card-status">
+
+                        <span class="status-badge status-available">
+                            Disponible
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <!-- Informations principales -->
+
+                <div class="shared-report-card-content">
+
+                    <h2 th:text="${partage.rapport.titre}">
+                        Titre du rapport
+                    </h2>
+
+                    <p class="shared-report-description"
+                       th:if="${partage.rapport.descriptionBesoin != null
+                           and !#strings.isEmpty(
+                               partage.rapport.descriptionBesoin
+                           )}"
+                       th:text="${partage.rapport.descriptionBesoin}">
+
+                        Description du rapport partagé.
+
+                    </p>
+
+                    <p class="shared-report-description"
+                       th:unless="${partage.rapport.descriptionBesoin != null
+                           and !#strings.isEmpty(
+                               partage.rapport.descriptionBesoin
+                           )}">
+
+                        Aucune description disponible.
+
+                    </p>
+
+                    <!-- Message ajouté par le partageur -->
+
+                    <div class="shared-report-message"
+                         th:if="${partage.messagePartage != null
+                             and !#strings.isEmpty(
+                                 partage.messagePartage
+                             )}">
+
+                        <span class="shared-report-message-label">
+                            Message
+                        </span>
+
+                        <p th:text="${partage.messagePartage}">
+                            Message associé au partage.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <!-- Métadonnées -->
+
+                <div class="shared-report-metadata">
+
+                    <div class="shared-report-metadata-item">
+
+                        <span class="metadata-label">
+                            Partagé par
+                        </span>
+
+                        <strong th:text="${
+                            partage.partageur.prenom
+                            + ' '
+                            + partage.partageur.nom
+                        }">
+
+                            Test Admin
+
+                        </strong>
+
+                    </div>
+
+                    <div class="shared-report-metadata-item">
+
+                        <span class="metadata-label">
+                            Date du partage
+                        </span>
+
+                        <strong th:text="${partage.datePartage != null
+                            ? #temporals.format(
+                                partage.datePartage,
+                                'dd/MM/yyyy HH:mm'
+                            )
+                            : '-'}">
+
+                            06/08/2026 15:30
+
+                        </strong>
+
+                    </div>
+
+                    <div class="shared-report-metadata-item">
+
+                        <span class="metadata-label">
+                            Expiration
+                        </span>
+
+                        <strong th:text="${partage.dateExpiration != null
+                            ? #temporals.format(
+                                partage.dateExpiration,
+                                'dd/MM/yyyy HH:mm'
+                            )
+                            : 'Aucune'}">
+
+                            Aucune
+
+                        </strong>
+
+                    </div>
+
+                    <div class="shared-report-metadata-item">
+
+                        <span class="metadata-label">
+                            Export
+                        </span>
+
+                        <strong th:classappend="${partage.autorisationExport
+                            ? ' permission-allowed'
+                            : ' permission-denied'}"
+
+                                th:text="${partage.autorisationExport
+                            ? 'Autorisé'
+                            : 'Non autorisé'}">
+
+                            Autorisé
+
+                        </strong>
+
+                    </div>
+
+                </div>
+
+                <!-- Actions -->
+
+                <div class="shared-report-card-actions">
+
+                    <a th:href="@{/shared-reports/{idRapport}(
+                            idRapport=${partage.rapport.idRapport}
+                        )}"
+                       class="button-primary">
+
+                        Consulter
+
+                    </a>
+
+                    <span class="shared-report-export-note"
+                          th:if="${partage.autorisationExport}">
+
+                        Export disponible
+
+                    </span>
+
+                    <span class="shared-report-export-note export-disabled"
+                          th:unless="${partage.autorisationExport}">
+
+                        Consultation uniquement
+
+                    </span>
+
+                </div>
+
+            </article>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script th:src="@{/js/shared-reports.js}"
+        defer>
+</script>
+
+</body>
+</html>

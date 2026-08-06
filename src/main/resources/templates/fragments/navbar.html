@@ -7,49 +7,82 @@
 <nav th:fragment="navbar"
      class="navbar">
 
+    <!-- =========================
+         LOGO ET NOM DE L'APPLICATION
+         ========================= -->
+
     <a th:href="@{/dashboard}"
        class="navbar-brand">
 
-        <span class="brand-logo">
-            CR
-        </span>
+        <img th:src="@{/images/cdg-logo.png}"
+             src="/images/cdg-logo.png"
+             alt="Logo de la Caisse de Dépôt et de Gestion"
+             class="navbar-cdg-logo">
 
         <span class="brand-text">
-            <strong>CDGReport</strong>
-            <small>Plateforme de reporting</small>
+
+            <strong>
+                CDGReport
+            </strong>
+
+            <small>
+                Plateforme de reporting
+            </small>
+
         </span>
 
     </a>
+
+    <!-- =========================
+         LIENS DE NAVIGATION
+         ========================= -->
 
     <div class="navbar-links">
 
         <a th:href="@{/dashboard}"
            class="navbar-link">
+
             Accueil
+
         </a>
 
         <a th:href="@{/messagerie}"
            class="navbar-link navbar-messagerie-link">
 
-    <span>
-        Messagerie
-    </span>
+            <span>
+                Messagerie
+            </span>
 
             <span class="navbar-unread-badge"
                   th:if="${nombreMessagesNonLus != null
-               and nombreMessagesNonLus > 0}"
+                      and nombreMessagesNonLus > 0}"
                   th:text="${nombreMessagesNonLus > 99
-               ? '99+'
-               : nombreMessagesNonLus}">
-        3
-    </span>
+                      ? '99+'
+                      : nombreMessagesNonLus}">
+
+                3
+
+            </span>
+
+        </a>
+
+        <a th:href="@{/shared-reports}"
+           class="navbar-link">
+
+            Rapports partagés
 
         </a>
 
         <a th:href="@{/profile}"
            class="navbar-link">
+
             Mon profil
+
         </a>
+
+        <!-- =========================
+             DÉCONNEXION
+             ========================= -->
 
         <form th:action="@{/logout}"
               method="post"
@@ -57,7 +90,9 @@
 
             <button type="submit"
                     class="logout-button">
+
                 Se déconnecter
+
             </button>
 
         </form>

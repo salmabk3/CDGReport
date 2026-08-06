@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="fr"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        Rapport filtré - CDGReport
+    </title>
+
+    <link rel="stylesheet"
+          th:href="@{/css/dashboard.css}">
+
+    <link rel="stylesheet"
+          th:href="@{/css/rapport-filtre.css}">
+
+</head>
+
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}">
+</div>
+
+<div class="application-layout">
+
+    <div th:replace="~{fragments/sidebar :: sidebar}">
+    </div>
+
+    <main class="main-content">
+
+        <!-- =========================
+             EN-TÊTE
+             ========================= -->
+
+        <section class="filtered-report-header">
+
+            <div>
+
+                <p class="page-label">
+                    Rapport dynamique
+                </p>
+
+                <h1 th:text="${rapport != null
+                    ? rapport.titre
+                    : 'Rapport filtré'}">
+
+                    Rapport filtré
+
+                </h1>
+
+                <p th:if="${rapport != null
+                    and rapport.descriptionBesoin != null
+                    and !#strings.isEmpty(
+                        rapport.descriptionBesoin
+                    )}"
+                   th:text="${rapport.descriptionBesoin}">
+
+                    Description du rapport
+
+                </p>
+
+                <p th:unless="${rapport != null
+                    and rapport.descriptionBesoin != null
+                    and !#strings.isEmpty(
+                        rapport.descriptionBesoin
+                    )}">
+
+                    Sélectionnez les critères souhaités
+                    pour générer le résultat.
+
+                </p>
+
+            </div>
+
+            <a th:href="@{/user/rapports/{idRapport}(
+        idRapport=${rapport.idRapport}
+   )}"
+               class="button-secondary">
+
+                Retour au rapport
+
+            </a>
+
+        </section>
+
+        <!-- =========================
+             MESSAGE D'ERREUR
+             ========================= -->
+
+        <div class="alert alert-error"
+             th:if="${messageErreur}"
+             th:text="${messageErreur}">
+
+            Une erreur est survenue.
+
+        </div>
+
+        <!-- =========================
+             FORMULAIRE DES FILTRES
+             ========================= -->
+
+        <section class="filtered-report-section">
+
+            <div class="section-heading">
+
+                <p class="section-label">
+                    Critères
+                </p>
+
+                <h2>
+                    Filtrer le rapport
+                </h2>
+
+                <p>
+                    Renseignez les critères puis cliquez
+                    sur « Appliquer les filtres ».
+                </p>
+
+            </div>
+
+            <!-- Aucun filtre configuré -->
+
+            <div class="filtered-report-empty"
+                 th:if="${filtres == null
+                     or #lists.isEmpty(filtres)}">
+
+                Aucun filtre actif n’est configuré
+                pour ce rapport.
+
+            </div>
+
+            <!-- Formulaire dynamique -->
+
+            <form th:if="${filtres != null
+                and !#lists.isEmpty(filtres)}"
+                  th:action="@{/rapports/{idRapport}/filtrer/executer(
+                        idRapport=${rapport.idRapport}
+                    )}"
+                  method="post"
+                  class="filtered-report-form">
+
+                <div class="filtered-report-form-grid">
+
+                    <div class="filter-field"
+                         th:each="filtre : ${filtres}">
+
+                        <label th:for="${'filtre-' + filtre.idFiltre}">
+
+                            <span th:text="${filtre.libelleFiltre}">
+                                Libellé du filtre
+                            </span>
+
+                            <span class="required-mark"
+                                  th:if="${filtre.obligatoire}">
+                                *
+                            </span>
+
+                        </label>
+
+                        <!-- =========================
+                             TYPE TEXTE
+                             ========================= -->
+
+                        <input th:if="${filtre.typeFiltre == 'TEXTE'}"
+                               type="text"
+                               th:id="${'filtre-' + filtre.idFiltre}"
+                               th:name="${filtre.nomParametre}"
+                               th:value="${valeursSaisies[
+                                    filtre.nomParametre
+                               ]}"
+                               th:required="${filtre.obligatoire}"
+                               maxlength="255"
+                               placeholder="Saisissez une valeur">
+
+                        <!-- =========================
+                             TYPE NOMBRE
+                             ========================= -->
+
+                        <input th:if="${filtre.typeFiltre == 'NOMBRE'}"
+                               type="number"
+                               step="any"
+                               th:id="${'filtre-' + filtre.idFiltre}"
+                               th:name="${filtre.nomParametre}"
+                               th:value="${valeursSaisies[
+                                    filtre.nomParametre
+                               ]}"
+                               th:required="${filtre.obligatoire}"
+                               placeholder="Saisissez un nombre">
+
+                        <!-- =========================
+                             TYPE DATE
+                             ========================= -->
+
+                        <input th:if="${filtre.typeFiltre == 'DATE'}"
+                               type="date"
+                               th:id="${'filtre-' + filtre.idFiltre}"
+                               th:name="${filtre.nomParametre}"
+                               th:value="${valeursSaisies[
+                                    filtre.nomParametre
+                               ]}"
+                               th:required="${filtre.obligatoire}">
+
+                        <!-- =========================
+                             TYPE LISTE
+                             ========================= -->
+
+                        <select th:if="${filtre.typeFiltre == 'LISTE'}"
+                                th:id="${'filtre-' + filtre.idFiltre}"
+                                th:name="${filtre.nomParametre}"
+                                th:required="${filtre.obligatoire}">
+
+                            <option value=""
+                                    th:selected="${valeursSaisies[
+                                        filtre.nomParametre
+                                    ] == null
+                                    or #strings.isEmpty(
+                                        valeursSaisies[
+                                            filtre.nomParametre
+                                        ]
+                                    )}">
+
+                                Tous
+
+                            </option>
+
+                            <option th:each="valeur : ${valeursListes[
+                                        filtre.idFiltre
+                                    ]}"
+                                    th:value="${valeur}"
+                                    th:text="${valeur}"
+                                    th:selected="${valeursSaisies[
+                                        filtre.nomParametre
+                                    ] == valeur}">
+
+                                Valeur
+
+                            </option>
+
+                        </select>
+
+                        <!-- =========================
+                             TYPE BOOLÉEN
+                             ========================= -->
+
+                        <label class="boolean-filter"
+                               th:if="${filtre.typeFiltre == 'BOOLEEN'}">
+
+                            <input type="checkbox"
+                                   th:id="${'filtre-' + filtre.idFiltre}"
+                                   th:name="${filtre.nomParametre}"
+                                   value="true"
+                                   th:checked="${valeursSaisies[
+                                        filtre.nomParametre
+                                   ] == 'true'}">
+
+                            <span>
+                                Oui
+                            </span>
+
+                        </label>
+
+                        <small class="filter-help"
+                               th:if="${filtre.obligatoire}">
+
+                            Ce filtre est obligatoire.
+
+                        </small>
+
+                    </div>
+
+                </div>
+
+                <div class="filtered-report-form-actions">
+
+                    <a th:href="@{/rapports/{idRapport}/filtrer(
+                            idRapport=${rapport.idRapport}
+                       )}"
+                       class="button-secondary">
+
+                        Réinitialiser
+
+                    </a>
+
+                    <button type="submit"
+                            class="button-primary">
+
+                        Appliquer les filtres
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+        <!-- =========================
+             RÉSULTAT FILTRÉ
+             ========================= -->
+
+        <section class="filtered-report-section"
+                 th:if="${resultatExecute}">
+
+            <div class="filtered-result-header">
+
+                <div>
+
+                    <p class="section-label">
+                        Résultat
+                    </p>
+
+                    <h2>
+                        Résultat filtré
+                    </h2>
+
+                    <p>
+                        Données correspondant aux critères sélectionnés.
+                    </p>
+
+                </div>
+
+                <div class="filtered-result-actions">
+
+                    <div class="filtered-result-counter">
+
+            <span th:text="${nombreLignes != null
+                ? nombreLignes
+                : 0}">
+                0
+            </span>
+
+                        <span>
+                ligne(s)
+            </span>
+
+                    </div>
+
+                    <!-- Menu Exporter -->
+
+                    <div class="filtered-export-dropdown"
+                         th:if="${resultatLignes != null
+                 and !#lists.isEmpty(resultatLignes)}">
+
+                        <button type="button"
+                                class="button-primary filtered-export-button"
+                                id="filteredExportButton">
+
+                            Exporter
+
+                            <span>
+                    ▾
+                </span>
+
+                        </button>
+
+                        <div class="filtered-export-menu"
+                             id="filteredExportMenu">
+
+                            <!-- Export CSV -->
+
+                            <form th:action="@{/rapports/{idRapport}/filtrer/export/csv(
+                            idRapport=${rapport.idRapport}
+                        )}"
+                                  method="post">
+
+                                <input th:each="filtre : ${filtres}"
+                                       type="hidden"
+                                       th:name="${filtre.nomParametre}"
+                                       th:value="${valeursSaisies.get(
+                               filtre.nomParametre
+                           )}">
+
+                                <button type="submit">
+                                    Export CSV
+                                </button>
+
+                            </form>
+
+                            <!-- Export Excel -->
+
+                            <form th:action="@{/rapports/{idRapport}/filtrer/export/excel(
+                            idRapport=${rapport.idRapport}
+                        )}"
+                                  method="post">
+
+                                <input th:each="filtre : ${filtres}"
+                                       type="hidden"
+                                       th:name="${filtre.nomParametre}"
+                                       th:value="${valeursSaisies.get(
+                               filtre.nomParametre
+                           )}">
+
+                                <button type="submit">
+                                    Export Excel
+                                </button>
+
+                            </form>
+
+                            <!-- Export PDF -->
+
+                            <form th:action="@{/rapports/{idRapport}/filtrer/export/pdf(
+                            idRapport=${rapport.idRapport}
+                        )}"
+                                  method="post">
+
+                                <input th:each="filtre : ${filtres}"
+                                       type="hidden"
+                                       th:name="${filtre.nomParametre}"
+                                       th:value="${valeursSaisies.get(
+                               filtre.nomParametre
+                           )}">
+
+                                <button type="submit">
+                                    Export PDF
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Aucun résultat -->
+
+            <div class="filtered-report-empty"
+                 th:if="${resultatLignes == null
+                     or #lists.isEmpty(resultatLignes)}">
+
+                Aucun résultat ne correspond
+                aux critères sélectionnés.
+
+            </div>
+
+            <!-- Tableau du résultat -->
+
+            <div class="filtered-result-table-wrapper"
+                 th:if="${resultatLignes != null
+                     and !#lists.isEmpty(resultatLignes)}">
+
+                <table class="filtered-result-table">
+
+                    <thead>
+
+                    <tr>
+
+                        <th th:each="colonne : ${resultatColonnes}"
+                            th:text="${colonne}">
+
+                            Colonne
+
+                        </th>
+
+                    </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                    <tr th:each="ligne : ${resultatLignes}">
+
+                        <td th:each="colonne : ${resultatColonnes}"
+                            th:text="${ligne.get(colonne) != null
+                                ? ligne.get(colonne)
+                                : '-'}">
+
+                            Valeur
+
+                        </td>
+
+                    </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+<script>
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        function () {
+
+            const boutonExport =
+                document.getElementById(
+                    "filteredExportButton"
+                );
+
+            const menuExport =
+                document.getElementById(
+                    "filteredExportMenu"
+                );
+
+            if (!boutonExport || !menuExport) {
+                return;
+            }
+
+            boutonExport.addEventListener(
+                "click",
+                function (event) {
+
+                    event.stopPropagation();
+
+                    menuExport.classList.toggle(
+                        "show"
+                    );
+                }
+            );
+
+            menuExport.addEventListener(
+                "click",
+                function (event) {
+
+                    event.stopPropagation();
+                }
+            );
+
+            document.addEventListener(
+                "click",
+                function () {
+
+                    menuExport.classList.remove(
+                        "show"
+                    );
+                }
+            );
+
+            document.addEventListener(
+                "keydown",
+                function (event) {
+
+                    if (event.key === "Escape") {
+
+                        menuExport.classList.remove(
+                            "show"
+                        );
+                    }
+                }
+            );
+        }
+    );
+
+</script>
+</body>
+</html>

@@ -3,26 +3,36 @@
       xmlns:th="http://www.thymeleaf.org">
 
 <head>
+
     <meta charset="UTF-8">
 
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title>Détail du rapport - CDGReport</title>
+    <title>
+        Détail du rapport - CDGReport
+    </title>
 
     <link rel="stylesheet"
           th:href="@{/css/dashboard.css}">
+
 </head>
 
 <body>
 
-<div th:replace="~{fragments/navbar :: navbar}"></div>
+<div th:replace="~{fragments/navbar :: navbar}">
+</div>
 
 <div class="application-layout">
 
-    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+    <div th:replace="~{fragments/sidebar :: sidebar}">
+    </div>
 
     <main class="main-content">
+
+        <!-- =========================
+             EN-TÊTE
+             ========================= -->
 
         <header class="page-header">
 
@@ -37,31 +47,50 @@
                 </h1>
 
                 <p>
-                    Consultez les informations et le résultat de la demande.
+                    Consultez les informations
+                    et le résultat de la demande.
                 </p>
 
             </div>
 
             <a th:href="@{/user/rapports}"
                class="button-secondary">
+
                 Retour aux demandes
+
             </a>
 
         </header>
 
+        <!-- =========================
+             MESSAGES
+             ========================= -->
+
         <div th:if="${successMessage}"
              class="alert alert-success"
              th:text="${successMessage}">
+
+            Opération réussie.
+
         </div>
 
         <div th:if="${errorMessage}"
              class="alert alert-error"
              th:text="${errorMessage}">
+
+            Une erreur est survenue.
+
         </div>
+
+        <!-- =========================
+             INFORMATIONS DU RAPPORT
+             ========================= -->
 
         <section class="rapport-details">
 
             <div class="detail-grid">
+
+                <!-- Description -->
 
                 <div class="detail-item detail-item-full">
 
@@ -71,10 +100,14 @@
 
                     <p class="detail-value"
                        th:text="${rapport.descriptionBesoin}">
+
                         Description du besoin
+
                     </p>
 
                 </div>
+
+                <!-- Statut -->
 
                 <div class="detail-item">
 
@@ -86,22 +119,30 @@
 
                         <span th:if="${rapport.statut == 'SOUMIS'}"
                               class="status-badge status-waiting">
+
                             Soumis
+
                         </span>
 
                         <span th:if="${rapport.statut == 'EN_COURS'}"
                               class="status-badge status-progress">
+
                             En cours
+
                         </span>
 
                         <span th:if="${rapport.statut == 'DISPONIBLE'}"
                               class="status-badge status-success">
+
                             Disponible
+
                         </span>
 
                         <span th:if="${rapport.statut == 'REJETE'}"
                               class="status-badge status-danger">
+
                             Rejeté
+
                         </span>
 
                         <span th:if="${rapport.statut != 'SOUMIS'
@@ -110,12 +151,16 @@
                                      and rapport.statut != 'REJETE'}"
                               class="status-badge"
                               th:text="${rapport.statut}">
+
                             Statut inconnu
+
                         </span>
 
                     </div>
 
                 </div>
+
+                <!-- Date de demande -->
 
                 <div class="detail-item">
 
@@ -130,10 +175,14 @@
                                     'dd/MM/yyyy HH:mm'
                                 )
                                 : '-'}">
+
                         Date de demande
+
                     </span>
 
                 </div>
+
+                <!-- Traitement -->
 
                 <div class="detail-item">
 
@@ -148,23 +197,33 @@
                           th:text="${rapport.traitant.prenom
                                 + ' '
                                 + rapport.traitant.nom}">
+
                         Nom du traitant
+
                     </span>
 
                     <span th:if="${rapport.traitant != null
-                                 and (rapport.traitant.prenom == null
-                                      or rapport.traitant.nom == null)}"
+                                 and (
+                                     rapport.traitant.prenom == null
+                                     or rapport.traitant.nom == null
+                                 )}"
                           class="detail-value"
                           th:text="${rapport.traitant.usernameAd}">
+
                         Utilisateur DSI
+
                     </span>
 
                     <span th:if="${rapport.traitant == null}"
                           class="detail-value">
+
                         Aucun traitant pour le moment
+
                     </span>
 
                 </div>
+
+                <!-- Date du résultat -->
 
                 <div class="detail-item"
                      th:if="${rapport.dateResultat != null}">
@@ -178,7 +237,9 @@
                                 rapport.dateResultat,
                                 'dd/MM/yyyy HH:mm'
                           )}">
+
                         Date du résultat
+
                     </span>
 
                 </div>
@@ -187,7 +248,9 @@
 
         </section>
 
-        <!-- Résultat disponible -->
+        <!-- =========================
+             RÉSULTAT DISPONIBLE
+             ========================= -->
 
         <section class="result-card"
                  th:if="${rapport.statut == 'DISPONIBLE'}">
@@ -198,54 +261,98 @@
                     Résultat du rapport
                 </h2>
 
-                <div class="export-dropdown">
+                <div class="result-header-actions">
 
-                    <details class="export-menu">
+                    <!-- Bouton de filtrage -->
 
-                        <summary class="button-primary export-menu-button">
-                            Exporter
-                            <span class="export-arrow">▾</span>
-                        </summary>
+                    <a th:if="${nombreFiltresActifs != null
+                            and nombreFiltresActifs > 0}"
+                       th:href="@{/rapports/{idRapport}/filtrer(
+                            idRapport=${rapport.idRapport}
+                       )}"
+                       class="button-secondary">
 
-                        <div class="export-menu-options">
+                        Filtrer le rapport
 
-                            <a th:href="@{/rapports/{id}/export/csv(
-                    id=${rapport.idRapport}
-               )}">
-                                <span class="export-format">CSV</span>
+                    </a>
 
-                                <span>
-                    Données séparées par colonnes
-                </span>
-                            </a>
+                    <!-- Menu d'export -->
 
-                            <a th:href="@{/rapports/{id}/export/excel(
-                    id=${rapport.idRapport}
-               )}">
-                                <span class="export-format">XLSX</span>
+                    <div class="export-dropdown">
 
-                                <span>
-                    Fichier Microsoft Excel
-                </span>
-                            </a>
+                        <details class="export-menu">
 
-                            <a th:href="@{/rapports/{id}/export/pdf(
-                    id=${rapport.idRapport}
-               )}">
-                                <span class="export-format">PDF</span>
+                            <summary class="button-primary export-menu-button">
 
-                                <span>
-                    Document prêt à imprimer
-                </span>
-                            </a>
+                                Exporter
 
-                        </div>
+                                <span class="export-arrow">
+                                    ▾
+                                </span>
 
-                    </details>
+                            </summary>
+
+                            <div class="export-menu-options">
+
+                                <!-- CSV -->
+
+                                <a th:href="@{/rapports/{id}/export/csv(
+                                        id=${rapport.idRapport}
+                                   )}">
+
+                                    <span class="export-format">
+                                        CSV
+                                    </span>
+
+                                    <span>
+                                        Données séparées par colonnes
+                                    </span>
+
+                                </a>
+
+                                <!-- Excel -->
+
+                                <a th:href="@{/rapports/{id}/export/excel(
+                                        id=${rapport.idRapport}
+                                   )}">
+
+                                    <span class="export-format">
+                                        XLSX
+                                    </span>
+
+                                    <span>
+                                        Fichier Microsoft Excel
+                                    </span>
+
+                                </a>
+
+                                <!-- PDF -->
+
+                                <a th:href="@{/rapports/{id}/export/pdf(
+                                        id=${rapport.idRapport}
+                                   )}">
+
+                                    <span class="export-format">
+                                        PDF
+                                    </span>
+
+                                    <span>
+                                        Document prêt à imprimer
+                                    </span>
+
+                                </a>
+
+                            </div>
+
+                        </details>
+
+                    </div>
 
                 </div>
 
             </div>
+
+            <!-- Tableau du résultat -->
 
             <div th:if="${resultatLignes != null
                          and !#lists.isEmpty(resultatLignes)}"
@@ -259,7 +366,9 @@
 
                         <th th:each="colonne : ${resultatColonnes}"
                             th:text="${colonne}">
+
                             Colonne
+
                         </th>
 
                     </tr>
@@ -274,7 +383,9 @@
                             th:text="${ligne.get(colonne) != null
                                     ? ligne.get(colonne)
                                     : '-'}">
+
                             Valeur
+
                         </td>
 
                     </tr>
@@ -284,6 +395,8 @@
                 </table>
 
             </div>
+
+            <!-- Résultat vide -->
 
             <div th:if="${resultatLignes == null
                          or #lists.isEmpty(resultatLignes)}"
@@ -298,7 +411,9 @@
 
         </section>
 
-        <!-- Résultat pas encore disponible -->
+        <!-- =========================
+             RÉSULTAT NON DISPONIBLE
+             ========================= -->
 
         <section class="result-card"
                  th:if="${rapport.statut != 'DISPONIBLE'}">
@@ -321,7 +436,8 @@
 
 </div>
 
-<script th:src="@{/js/dashboard.js}"></script>
+<script th:src="@{/js/dashboard.js}">
+</script>
 
 </body>
 </html>

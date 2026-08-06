@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="fr"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        Gestion des filtres - CDGReport
+    </title>
+
+    <link rel="stylesheet"
+          th:href="@{/css/dashboard.css}">
+
+    <link rel="stylesheet"
+          th:href="@{/css/rapport-filters.css}">
+
+</head>
+
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}">
+</div>
+
+<div class="application-layout">
+
+    <div th:replace="~{fragments/sidebar :: sidebar}">
+    </div>
+
+    <main class="main-content">
+
+        <!-- =========================
+             EN-TÊTE
+             ========================= -->
+
+        <section class="filters-page-header">
+
+            <div>
+
+                <p class="page-label">
+                    Configuration DSI
+                </p>
+
+                <h1>
+                    Gestion des filtres
+                </h1>
+
+                <p th:if="${rapport != null}">
+
+                    Rapport :
+
+                    <strong th:text="${rapport.titre}">
+                        Titre du rapport
+                    </strong>
+
+                </p>
+
+            </div>
+
+            <a th:href="@{/admin/rapports/{id}(
+                    id=${rapport.idRapport}
+               )}"
+               class="button-secondary">
+
+                Retour au rapport
+
+            </a>
+
+        </section>
+
+        <!-- =========================
+             MESSAGES
+             ========================= -->
+
+        <div class="alert alert-success"
+             th:if="${messageSucces}"
+             th:text="${messageSucces}">
+
+            Opération réussie.
+
+        </div>
+
+        <div class="alert alert-error"
+             th:if="${messageErreur}"
+             th:text="${messageErreur}">
+
+            Une erreur est survenue.
+
+        </div>
+
+        <!-- =========================
+             AJOUTER UN FILTRE
+             ========================= -->
+
+        <section class="filter-section">
+
+            <div class="section-heading">
+
+                <p class="section-label">
+                    Nouveau filtre
+                </p>
+
+                <h2>
+                    Ajouter un filtre
+                </h2>
+
+                <p>
+                    Définissez le champ qui sera affiché
+                    à l’utilisateur lors de l’exécution
+                    du rapport.
+                </p>
+
+            </div>
+
+            <form th:action="@{/admin/rapports/{idRapport}/filtres(
+                        idRapport=${rapport.idRapport}
+                    )}"
+                  method="post"
+                  class="filter-form">
+
+                <div class="filter-form-grid">
+
+                    <!-- Nom technique -->
+
+                    <div class="form-group">
+
+                        <label for="nomParametre">
+                            Nom du paramètre
+                            <span class="required-mark">*</span>
+                        </label>
+
+                        <input type="text"
+                               id="nomParametre"
+                               name="nomParametre"
+                               maxlength="100"
+                               placeholder="Exemple : dateDebut"
+                               required>
+
+                        <small class="form-help">
+                            Doit correspondre au paramètre utilisé
+                            dans la requête SQL, sans les deux-points.
+                        </small>
+
+                    </div>
+
+                    <!-- Libellé -->
+
+                    <div class="form-group">
+
+                        <label for="libelleFiltre">
+                            Libellé affiché
+                            <span class="required-mark">*</span>
+                        </label>
+
+                        <input type="text"
+                               id="libelleFiltre"
+                               name="libelleFiltre"
+                               maxlength="150"
+                               placeholder="Exemple : Date de début"
+                               required>
+
+                        <small class="form-help">
+                            Texte visible par l’utilisateur.
+                        </small>
+
+                    </div>
+
+                    <!-- Type -->
+
+                    <div class="form-group">
+
+                        <label for="typeFiltre">
+                            Type du filtre
+                            <span class="required-mark">*</span>
+                        </label>
+
+                        <select id="typeFiltre"
+                                name="typeFiltre"
+                                required>
+
+                            <option value="">
+                                Sélectionnez un type
+                            </option>
+
+                            <option th:each="type : ${typesFiltres}"
+                                    th:value="${type}"
+                                    th:text="${type}">
+
+                                TYPE
+
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <!-- Ordre -->
+
+                    <div class="form-group">
+
+                        <label for="ordreAffichage">
+                            Ordre d’affichage
+                            <span class="required-mark">*</span>
+                        </label>
+
+                        <input type="number"
+                               id="ordreAffichage"
+                               name="ordreAffichage"
+                               min="1"
+                               value="1"
+                               required>
+
+                        <small class="form-help">
+                            Les filtres seront affichés du plus
+                            petit ordre au plus grand.
+                        </small>
+
+                    </div>
+
+                    <!-- Valeur par défaut -->
+
+                    <div class="form-group">
+
+                        <label for="valeurParDefaut">
+                            Valeur par défaut
+                        </label>
+
+                        <input type="text"
+                               id="valeurParDefaut"
+                               name="valeurParDefaut"
+                               maxlength="255"
+                               placeholder="Facultatif">
+
+                    </div>
+
+                    <!-- Valeurs possibles -->
+
+                    <div class="form-group form-group-full">
+
+                        <label for="valeursPossibles">
+                            Valeurs possibles
+                        </label>
+
+                        <textarea id="valeursPossibles"
+                                  name="valeursPossibles"
+                                  rows="3"
+                                  placeholder='Exemple : ["EN_ATTENTE","APPROUVEE","REJETEE"]'></textarea>
+
+                        <small class="form-help">
+                            Ce champ est obligatoire uniquement
+                            pour un filtre de type LISTE.
+                            Les valeurs doivent être écrites au format JSON.
+                        </small>
+
+                    </div>
+
+                    <!-- Obligatoire -->
+
+                    <div class="form-group form-group-full">
+
+                        <label class="filter-checkbox">
+
+                            <input type="checkbox"
+                                   name="obligatoire"
+                                   value="true">
+
+                            <span>
+                                Ce filtre est obligatoire
+                            </span>
+
+                        </label>
+
+                    </div>
+
+                </div>
+
+                <div class="filter-form-actions">
+
+                    <button type="reset"
+                            class="button-secondary">
+
+                        Réinitialiser
+
+                    </button>
+
+                    <button type="submit"
+                            class="button-primary">
+
+                        Ajouter le filtre
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+        <!-- =========================
+             LISTE DES FILTRES
+             ========================= -->
+
+        <section class="filter-section">
+
+            <div class="section-heading section-heading-row">
+
+                <div>
+
+                    <p class="section-label">
+                        Configuration actuelle
+                    </p>
+
+                    <h2>
+                        Filtres du rapport
+                    </h2>
+
+                    <p>
+                        Gérez les filtres associés à ce rapport.
+                    </p>
+
+                </div>
+
+                <div class="filters-counter">
+
+                    <span th:text="${filtres != null
+                        ? #lists.size(filtres)
+                        : 0}">
+                        0
+                    </span>
+
+                    <span>
+                        filtre(s)
+                    </span>
+
+                </div>
+
+            </div>
+
+            <!-- Aucun filtre -->
+
+            <div class="filters-empty"
+                 th:if="${filtres == null
+                     or #lists.isEmpty(filtres)}">
+
+                Aucun filtre n’a encore été configuré
+                pour ce rapport.
+
+            </div>
+
+            <!-- Tableau -->
+
+            <div class="filters-table-wrapper"
+                 th:if="${filtres != null
+                     and !#lists.isEmpty(filtres)}">
+
+                <table class="filters-table">
+
+                    <thead>
+
+                    <tr>
+
+                        <th>
+                            Ordre
+                        </th>
+
+                        <th>
+                            Paramètre
+                        </th>
+
+                        <th>
+                            Libellé
+                        </th>
+
+                        <th>
+                            Type
+                        </th>
+
+                        <th>
+                            Obligatoire
+                        </th>
+
+                        <th>
+                            Valeur par défaut
+                        </th>
+
+                        <th>
+                            Statut
+                        </th>
+
+                        <th class="actions-column">
+                            Actions
+                        </th>
+
+                    </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                    <tr th:each="filtre : ${filtres}">
+
+                        <td th:text="${filtre.ordreAffichage}">
+                            1
+                        </td>
+
+                        <td>
+
+                            <code th:text="${filtre.nomParametre}">
+                                dateDebut
+                            </code>
+
+                        </td>
+
+                        <td th:text="${filtre.libelleFiltre}">
+                            Date de début
+                        </td>
+
+                        <td>
+
+                            <span class="filter-type-badge"
+                                  th:text="${filtre.typeFiltre}">
+
+                                DATE
+
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            <span th:if="${filtre.obligatoire}"
+                                  class="status-required">
+
+                                Oui
+
+                            </span>
+
+                            <span th:unless="${filtre.obligatoire}"
+                                  class="status-optional">
+
+                                Non
+
+                            </span>
+
+                        </td>
+
+                        <td th:text="${filtre.valeurParDefaut != null
+                            and !#strings.isEmpty(
+                                filtre.valeurParDefaut
+                            )
+                            ? filtre.valeurParDefaut
+                            : '-'}">
+
+                            -
+
+                        </td>
+
+                        <td>
+
+                            <span th:if="${filtre.actif}"
+                                  class="status-badge status-active">
+
+                                Actif
+
+                            </span>
+
+                            <span th:unless="${filtre.actif}"
+                                  class="status-badge status-inactive">
+
+                                Inactif
+
+                            </span>
+
+                        </td>
+
+                        <td class="actions-column">
+
+                            <div class="filter-table-actions">
+
+                                <!-- Désactiver -->
+
+                                <form th:if="${filtre.actif}"
+                                      th:action="@{/admin/rapports/{idRapport}/filtres/{idFiltre}/desactiver(
+                                          idRapport=${rapport.idRapport},
+                                          idFiltre=${filtre.idFiltre}
+                                      )}"
+                                      method="post">
+
+                                    <button type="submit"
+                                            class="button-warning-small">
+
+                                        Désactiver
+
+                                    </button>
+
+                                </form>
+
+                                <!-- Réactiver -->
+
+                                <form th:unless="${filtre.actif}"
+                                      th:action="@{/admin/rapports/{idRapport}/filtres/{idFiltre}/reactiver(
+                                          idRapport=${rapport.idRapport},
+                                          idFiltre=${filtre.idFiltre}
+                                      )}"
+                                      method="post">
+
+                                    <button type="submit"
+                                            class="button-success-small">
+
+                                        Réactiver
+
+                                    </button>
+
+                                </form>
+
+                                <!-- Supprimer -->
+
+                                <form th:action="@{/admin/rapports/{idRapport}/filtres/{idFiltre}/supprimer(
+                                          idRapport=${rapport.idRapport},
+                                          idFiltre=${filtre.idFiltre}
+                                      )}"
+                                      method="post"
+                                      onsubmit="return confirm(
+                                          'Voulez-vous vraiment supprimer ce filtre ?'
+                                      );">
+
+                                    <button type="submit"
+                                            class="button-danger-small">
+
+                                        Supprimer
+
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script>
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        function () {
+
+            const typeFiltre =
+                document.getElementById(
+                    "typeFiltre"
+                );
+
+            const valeursPossibles =
+                document.getElementById(
+                    "valeursPossibles"
+                );
+
+            if (!typeFiltre || !valeursPossibles) {
+                return;
+            }
+
+            function mettreAJourValeursPossibles() {
+
+                const estUneListe =
+                    typeFiltre.value === "LISTE";
+
+                valeursPossibles.required =
+                    estUneListe;
+
+                valeursPossibles.disabled =
+                    !estUneListe;
+
+                if (!estUneListe) {
+                    valeursPossibles.value = "";
+                }
+            }
+
+            typeFiltre.addEventListener(
+                "change",
+                mettreAJourValeursPossibles
+            );
+
+            mettreAJourValeursPossibles();
+        }
+    );
+
+</script>
+
+</body>
+</html>

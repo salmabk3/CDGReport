@@ -1,5 +1,8 @@
+com\example\cdgreport\repository\PartageRapportRepository.class
 com\example\cdgreport\CDGReportApplication.class
 com\example\cdgreport\config\SecurityConfig.class
+com\example\cdgreport\controller\SharedReportController.class
+com\example\cdgreport\entity\PartageRapport.class
 com\example\cdgreport\controller\GlobalModelController.class
 com\example\cdgreport\service\AppUserService.class
 com\example\cdgreport\service\MenuService.class
@@ -44,3 +47,4 @@ com\example\cdgreport\controller\NavigationControllerAdvice.class
 com\example\cdgreport\config\WebSocketConfig.class
 com\example\cdgreport\entity\ParticipantConversationId.class
 com\example\cdgreport\controller\AdminRapportController.class
+com\example\cdgreport\service\PartageRapportService.class

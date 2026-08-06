@@ -26,20 +26,22 @@ public class SecurityConfig {
         return http
 
                 /*
-                 * Provider utilisé pour l'authentification
-                 * Active Directory.
+                 * Provider utilisé pour authentifier
+                 * les utilisateurs avec Active Directory.
                  */
                 .authenticationProvider(
                         authenticationProvider
                 )
 
                 /*
-                 * Règles d'autorisation HTTP.
+                 * Configuration des autorisations
+                 * selon les routes de l'application.
                  */
                 .authorizeHttpRequests(authorize -> authorize
 
                         /*
-                         * Pages et ressources publiques.
+                         * Pages et ressources accessibles
+                         * sans authentification.
                          */
                         .requestMatchers(
                                 "/public/**",
@@ -54,11 +56,11 @@ public class SecurityConfig {
                         .permitAll()
 
                         /*
-                         * Endpoint utilisé pour établir
-                         * la connexion WebSocket.
+                         * Endpoint WebSocket.
                          *
-                         * L'utilisateur doit déjà être
-                         * connecté dans l'application.
+                         * La connexion WebSocket reprend
+                         * l'utilisateur authentifié
+                         * dans la session HTTP.
                          */
                         .requestMatchers(
                                 "/ws",
@@ -67,7 +69,8 @@ public class SecurityConfig {
                         .authenticated()
 
                         /*
-                         * Pages réservées à la DSI.
+                         * Routes réservées exclusivement
+                         * aux utilisateurs DSI.
                          */
                         .requestMatchers(
                                 "/admin/**"
@@ -77,12 +80,14 @@ public class SecurityConfig {
                         )
 
                         /*
-                         * Pages accessibles aux employés
+                         * Routes accessibles aux employés
                          * et aux utilisateurs DSI.
                          */
                         .requestMatchers(
                                 "/user/**",
                                 "/messagerie/**",
+                                "/shared-reports",
+                                "/shared-reports/**",
                                 "/rapports/*/export/**"
                         )
                         .hasAnyAuthority(
@@ -91,32 +96,48 @@ public class SecurityConfig {
                         )
 
                         /*
-                         * Toutes les autres pages
-                         * nécessitent une authentification.
+                         * Toutes les autres routes
+                         * nécessitent au minimum
+                         * une authentification.
                          */
                         .anyRequest()
                         .authenticated()
                 )
 
                 /*
-                 * Configuration du formulaire
-                 * de connexion.
+                 * Configuration de la connexion.
                  */
                 .formLogin(form -> form
 
+                        /*
+                         * Page personnalisée affichant
+                         * le formulaire de connexion.
+                         */
                         .loginPage(
                                 "/login"
                         )
 
+                        /*
+                         * Route traitant les identifiants
+                         * envoyés par le formulaire.
+                         */
                         .loginProcessingUrl(
                                 "/login"
                         )
 
+                        /*
+                         * Redirection après une connexion
+                         * réussie.
+                         */
                         .defaultSuccessUrl(
                                 "/dashboard",
                                 true
                         )
 
+                        /*
+                         * Redirection après un échec
+                         * d'authentification.
+                         */
                         .failureUrl(
                                 "/login?error=true"
                         )
@@ -129,18 +150,33 @@ public class SecurityConfig {
                  */
                 .logout(logout -> logout
 
+                        /*
+                         * Le formulaire de déconnexion
+                         * envoie une requête POST vers /logout.
+                         */
                         .logoutUrl(
                                 "/logout"
                         )
 
+                        /*
+                         * Redirection après déconnexion.
+                         */
                         .logoutSuccessUrl(
                                 "/login?logout=true"
                         )
 
+                        /*
+                         * Suppression de la session
+                         * de l'utilisateur.
+                         */
                         .invalidateHttpSession(
                                 true
                         )
 
+                        /*
+                         * Suppression du cookie
+                         * contenant l'identifiant de session.
+                         */
                         .deleteCookies(
                                 "JSESSIONID"
                         )
@@ -150,7 +186,8 @@ public class SecurityConfig {
 
                 /*
                  * Page affichée lorsqu'un utilisateur
-                 * n'a pas les autorisations nécessaires.
+                 * authentifié tente d'accéder à une route
+                 * pour laquelle il n'a pas les droits.
                  */
                 .exceptionHandling(exception -> exception
 

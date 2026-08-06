@@ -12,6 +12,7 @@ E:\Bureau\Salma\Stage PFA\CDGReport\src\main\java\com\example\cdgreport\controll
 E:\Bureau\Salma\Stage PFA\CDGReport\src\main\java\com\example\cdgreport\controller\NavigationControllerAdvice.java
 E:\Bureau\Salma\Stage PFA\CDGReport\src\main\java\com\example\cdgreport\controller\ProfileController.java
 E:\Bureau\Salma\Stage PFA\CDGReport\src\main\java\com\example\cdgreport\controller\RapportExportController.java
+E:\Bureau\Salma\Stage PFA\CDGReport\src\main\java\com\example\cdgreport\controller\SharedReportController.java
 E:\Bureau\Salma\Stage PFA\CDGReport\src\main\java\com\example\cdgreport\controller\UserRapportController.java
 E:\Bureau\Salma\Stage PFA\CDGReport\src\main\java\com\example\cdgreport\dto\ConversationResume.java
 E:\Bureau\Salma\Stage PFA\CDGReport\src\main\java\com\example\cdgreport\dto\MessageWebSocketEvent.java
@@ -19,6 +20,7 @@ E:\Bureau\Salma\Stage PFA\CDGReport\src\main\java\com\example\cdgreport\entity\A
 E:\Bureau\Salma\Stage PFA\CDGReport\src\main\java\com\example\cdgreport\entity\Conversation.java
 E:\Bureau\Salma\Stage PFA\CDGReport\src\main\java\com\example\cdgreport\entity\Menu.java
 E:\Bureau\Salma\Stage PFA\CDGReport\src\main\java\com\example\cdgreport\entity\Message.java
+E:\Bureau\Salma\Stage PFA\CDGReport\src\main\java\com\example\cdgreport\entity\PartageRapport.java
 E:\Bureau\Salma\Stage PFA\CDGReport\src\main\java\com\example\cdgreport\entity\ParticipantConversation.java
 E:\Bureau\Salma\Stage PFA\CDGReport\src\main\java\com\example\cdgreport\entity\ParticipantConversationId.java
 E:\Bureau\Salma\Stage PFA\CDGReport\src\main\java\com\example\cdgreport\entity\Rapport.java
@@ -28,6 +30,7 @@ E:\Bureau\Salma\Stage PFA\CDGReport\src\main\java\com\example\cdgreport\reposito
 E:\Bureau\Salma\Stage PFA\CDGReport\src\main\java\com\example\cdgreport\repository\ConversationRepository.java
 E:\Bureau\Salma\Stage PFA\CDGReport\src\main\java\com\example\cdgreport\repository\MenuRepository.java
 E:\Bureau\Salma\Stage PFA\CDGReport\src\main\java\com\example\cdgreport\repository\MessageRepository.java
+E:\Bureau\Salma\Stage PFA\CDGReport\src\main\java\com\example\cdgreport\repository\PartageRapportRepository.java
 E:\Bureau\Salma\Stage PFA\CDGReport\src\main\java\com\example\cdgreport\repository\ParticipantConversationRepository.java
 E:\Bureau\Salma\Stage PFA\CDGReport\src\main\java\com\example\cdgreport\repository\RapportRepository.java
 E:\Bureau\Salma\Stage PFA\CDGReport\src\main\java\com\example\cdgreport\repository\SourceDonneesRepository.java
@@ -36,6 +39,7 @@ E:\Bureau\Salma\Stage PFA\CDGReport\src\main\java\com\example\cdgreport\service\
 E:\Bureau\Salma\Stage PFA\CDGReport\src\main\java\com\example\cdgreport\service\MenuService.java
 E:\Bureau\Salma\Stage PFA\CDGReport\src\main\java\com\example\cdgreport\service\MessagerieService.java
 E:\Bureau\Salma\Stage PFA\CDGReport\src\main\java\com\example\cdgreport\service\MessagerieWebSocketService.java
+E:\Bureau\Salma\Stage PFA\CDGReport\src\main\java\com\example\cdgreport\service\PartageRapportService.java
 E:\Bureau\Salma\Stage PFA\CDGReport\src\main\java\com\example\cdgreport\service\RapportExecutionService.java
 E:\Bureau\Salma\Stage PFA\CDGReport\src\main\java\com\example\cdgreport\service\RapportExportService.java
 E:\Bureau\Salma\Stage PFA\CDGReport\src\main\java\com\example\cdgreport\service\RapportService.java

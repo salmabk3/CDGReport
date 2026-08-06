@@ -43,10 +43,25 @@
 
             </div>
 
-            <a th:href="@{/admin/rapports}"
-               class="button-secondary">
-                Retour aux demandes
-            </a>
+            <div class="page-header-actions">
+
+                <a th:href="@{/admin/rapports}"
+                   class="button-secondary">
+
+                    Retour aux demandes
+
+                </a>
+
+                <a th:href="@{/admin/rapports/{idRapport}/filtres(
+            idRapport=${rapport.idRapport}
+       )}"
+                   class="button-primary">
+
+                    Configurer les filtres
+
+                </a>
+
+            </div>
 
         </header>
 

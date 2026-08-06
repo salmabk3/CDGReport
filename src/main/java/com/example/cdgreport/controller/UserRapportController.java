@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
+import com.example.cdgreport.service.FiltreRapportService;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -27,15 +28,19 @@ public class UserRapportController {
     private final RapportService rapportService;
     private final MenuService menuService;
     private final ObjectMapper objectMapper;
+    private final FiltreRapportService filtreRapportService;
 
     public UserRapportController(
             RapportService rapportService,
             MenuService menuService,
-            ObjectMapper objectMapper
+            ObjectMapper objectMapper,
+            FiltreRapportService filtreRapportService
     ) {
         this.rapportService = rapportService;
         this.menuService = menuService;
         this.objectMapper = objectMapper;
+        this.filtreRapportService =
+                filtreRapportService;
     }
 
     /**
@@ -260,6 +265,17 @@ public class UserRapportController {
             model.addAttribute(
                     "resultatLignes",
                     resultatLignes
+            );
+
+            long nombreFiltresActifs =
+                    filtreRapportService
+                            .compterFiltresActifs(
+                                    idRapport
+                            );
+
+            model.addAttribute(
+                    "nombreFiltresActifs",
+                    nombreFiltresActifs
             );
 
             return "user/detail-rapport";

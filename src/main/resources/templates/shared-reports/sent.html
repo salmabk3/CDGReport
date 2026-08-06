@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="fr"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Mes partages - CDGReport</title>
+
+    <link rel="stylesheet"
+          th:href="@{/css/dashboard.css}">
+
+    <link rel="stylesheet"
+          th:href="@{/css/shared-reports.css}">
+
+</head>
+
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}">
+</div>
+
+<div class="application-layout">
+
+    <div th:replace="~{fragments/sidebar :: sidebar}">
+    </div>
+
+    <main class="main-content">
+
+        <section class="shared-reports-header">
+
+            <div>
+
+                <p class="page-label">
+                    Collaboration
+                </p>
+
+                <h1>
+                    Mes partages
+                </h1>
+
+                <p>
+                    Accordez, modifiez ou retirez l’accès
+                    à vos rapports disponibles.
+                </p>
+
+            </div>
+
+            <a th:href="@{/shared-reports}"
+               class="button-secondary">
+
+                Rapports reçus
+
+            </a>
+
+        </section>
+
+        <!-- Message de succès -->
+
+        <div class="alert alert-success"
+             th:if="${messageSucces != null}"
+             th:text="${messageSucces}">
+
+            Opération réalisée avec succès.
+
+        </div>
+
+        <!-- Message d'erreur -->
+
+        <div class="alert alert-error"
+             th:if="${messageErreur != null}"
+             th:text="${messageErreur}">
+
+            Une erreur est survenue.
+
+        </div>
+
+        <!-- Formulaire de partage -->
+
+        <section class="share-report-section">
+
+            <div class="section-heading">
+
+                <div>
+
+                    <p class="section-label">
+                        Nouvel accès
+                    </p>
+
+                    <h2>
+                        Partager un rapport
+                    </h2>
+
+                    <p>
+                        Sélectionnez le rapport, le destinataire
+                        et les autorisations à accorder.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <form th:action="@{/shared-reports}"
+                  method="post"
+                  class="share-report-form">
+
+                <div class="share-form-grid">
+
+                    <!-- Rapport -->
+
+                    <div class="form-group">
+
+                        <label for="idRapport">
+
+                            Rapport
+
+                            <span class="required-mark">
+                                *
+                            </span>
+
+                        </label>
+
+                        <select id="idRapport"
+                                name="idRapport"
+                                required>
+
+                            <option value="">
+                                Sélectionner un rapport
+                            </option>
+
+                            <option th:each="rapport : ${rapportsPartageables}"
+                                    th:value="${rapport.idRapport}"
+                                    th:text="${rapport.titre}">
+
+                                Rapport sur les absences
+
+                            </option>
+
+                        </select>
+
+                        <small class="form-help"
+                               th:if="${rapportsPartageables == null
+                                   or #lists.isEmpty(
+                                       rapportsPartageables
+                                   )}">
+
+                            Aucun rapport disponible ne peut
+                            actuellement être partagé.
+
+                        </small>
+
+                    </div>
+
+                    <!-- Destinataire -->
+
+                    <div class="form-group">
+
+                        <label for="idDestinataire">
+
+                            Destinataire
+
+                            <span class="required-mark">
+                                *
+                            </span>
+
+                        </label>
+
+                        <select id="idDestinataire"
+                                name="idDestinataire"
+                                required>
+
+                            <option value="">
+                                Sélectionner un utilisateur
+                            </option>
+
+                            <option th:each="utilisateur : ${utilisateurs}"
+                                    th:value="${utilisateur.idUtilisateur}"
+                                    th:text="${
+                                        utilisateur.prenom
+                                        + ' '
+                                        + utilisateur.nom
+                                        + ' — '
+                                        + utilisateur.usernameAd
+                                    }">
+
+                                Test User — test.user
+
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <!-- Date d'expiration -->
+
+                    <div class="form-group">
+
+                        <label for="dateExpiration">
+                            Date d’expiration
+                        </label>
+
+                        <input type="datetime-local"
+                               id="dateExpiration"
+                               name="dateExpiration">
+
+                        <small class="form-help">
+
+                            Laissez ce champ vide pour un accès
+                            sans date d’expiration.
+
+                        </small>
+
+                    </div>
+
+                    <!--Autorisation export -->
+
+                    <!-- Autorisation d'export -->
+
+                    <div class="form-group export-permission-group">
+
+                        <label class="export-checkbox-simple"
+                               for="autorisationExport">
+
+                            <input type="checkbox"
+                                   id="autorisationExport"
+                                   name="autorisationExport"
+                                   value="true">
+
+                            <span>
+            Autoriser l’export
+        </span>
+
+                        </label>
+
+                        <small class="form-help">
+                            Le destinataire pourra exporter le rapport en CSV, Excel et PDF.
+                        </small>
+
+                    </div>
+                    <!-- Message facultatif -->
+
+                    <div class="form-group form-group-full">
+
+                        <label for="messagePartage">
+                            Message facultatif
+                        </label>
+
+                        <textarea id="messagePartage"
+                                  name="messagePartage"
+                                  rows="4"
+                                  maxlength="500"
+                                  placeholder="Exemple : rapport partagé pour préparer la réunion mensuelle."></textarea>
+
+                        <div class="textarea-information">
+
+                            <small>
+
+                                Ce message sera visible par
+                                le destinataire.
+
+                            </small>
+
+                            <span id="shareMessageCounter">
+                                0 / 500
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="share-form-actions">
+
+                    <button type="reset"
+                            class="button-secondary">
+
+                        Réinitialiser
+
+                    </button>
+
+                    <button type="submit"
+                            class="button-primary"
+
+                            th:disabled="${rapportsPartageables == null
+                                or #lists.isEmpty(
+                                    rapportsPartageables
+                                )
+                                or utilisateurs == null
+                                or #lists.isEmpty(
+                                    utilisateurs
+                                )}">
+
+                        Accorder l’accès
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+        <!-- Liste des partages -->
+
+        <section class="sent-reports-section">
+
+            <div class="section-heading section-heading-row">
+
+                <div>
+
+                    <p class="section-label">
+                        Historique
+                    </p>
+
+                    <h2>
+                        Accès accordés
+                    </h2>
+
+                    <p>
+
+                        Consultez les rapports partagés
+                        et gérez leurs autorisations.
+
+                    </p>
+
+                </div>
+
+                <div class="shared-reports-counter">
+
+                    <span th:text="${partages != null
+                        ? #lists.size(partages)
+                        : 0}">
+                        0
+                    </span>
+
+                    <span>
+                        partage(s)
+                    </span>
+
+                </div>
+
+            </div>
+
+            <!-- État vide -->
+
+            <div class="shared-reports-empty compact-empty"
+                 th:if="${partages == null
+                     or #lists.isEmpty(partages)}">
+
+                <div class="shared-reports-empty-icon"
+                     aria-hidden="true">
+
+                    ⇄
+
+                </div>
+
+                <h2>
+                    Aucun partage effectué
+                </h2>
+
+                <p>
+
+                    Utilisez le formulaire ci-dessus pour
+                    accorder l’accès à l’un de vos rapports.
+
+                </p>
+
+            </div>
+
+            <!-- Tableau des partages -->
+
+            <div class="shared-reports-table-wrapper"
+                 th:if="${partages != null
+                     and !#lists.isEmpty(partages)}">
+
+                <table class="shared-reports-table">
+
+                    <thead>
+
+                    <tr>
+
+                        <th>
+                            Rapport
+                        </th>
+
+                        <th>
+                            Destinataire
+                        </th>
+
+                        <th>
+                            Date
+                        </th>
+
+                        <th>
+                            Expiration
+                        </th>
+
+                        <th>
+                            Export
+                        </th>
+
+                        <th>
+                            Statut
+                        </th>
+
+                        <th class="actions-column">
+                            Actions
+                        </th>
+
+                    </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                    <tr th:each="partage : ${partages}">
+
+                        <!-- Rapport -->
+
+                        <td>
+
+                            <div class="table-report-information">
+
+                                <span class="table-report-icon">
+                                    R
+                                </span>
+
+                                <div>
+
+                                    <strong th:text="${partage.rapport.titre}">
+
+                                        Rapport sur les absences
+
+                                    </strong>
+
+                                    <small th:text="'Rapport n°'
+                                        + ${partage.rapport.idRapport}">
+
+                                        Rapport n°1
+
+                                    </small>
+
+                                </div>
+
+                            </div>
+
+                        </td>
+
+                        <!-- Destinataire -->
+
+                        <td>
+
+                            <div class="table-user-information">
+
+                                <span class="table-user-avatar"
+                                      th:text="${
+                                          (
+                                              partage.destinataire.prenom != null
+                                              and !#strings.isEmpty(
+                                                  partage.destinataire.prenom
+                                              )
+                                              ? #strings.substring(
+                                                  partage.destinataire.prenom,
+                                                  0,
+                                                  1
+                                              )
+                                              : ''
+                                          )
+                                          +
+                                          (
+                                              partage.destinataire.nom != null
+                                              and !#strings.isEmpty(
+                                                  partage.destinataire.nom
+                                              )
+                                              ? #strings.substring(
+                                                  partage.destinataire.nom,
+                                                  0,
+                                                  1
+                                              )
+                                              : ''
+                                          )
+                                      }">
+
+                                    TU
+
+                                </span>
+
+                                <div>
+
+                                    <strong th:text="${
+                                        partage.destinataire.prenom
+                                        + ' '
+                                        + partage.destinataire.nom
+                                    }">
+
+                                        Test User
+
+                                    </strong>
+
+                                    <small th:text="${partage.destinataire.usernameAd}">
+
+                                        test.user
+
+                                    </small>
+
+                                </div>
+
+                            </div>
+
+                        </td>
+
+                        <!-- Date du partage -->
+
+                        <td>
+
+                            <span th:text="${partage.datePartage != null
+                                ? #temporals.format(
+                                    partage.datePartage,
+                                    'dd/MM/yyyy HH:mm'
+                                )
+                                : '-'}">
+
+                                06/08/2026 15:45
+
+                            </span>
+
+                        </td>
+
+                        <!-- Expiration -->
+
+                        <td>
+
+                            <span th:text="${partage.dateExpiration != null
+                                ? #temporals.format(
+                                    partage.dateExpiration,
+                                    'dd/MM/yyyy HH:mm'
+                                )
+                                : 'Aucune'}">
+
+                                Aucune
+
+                            </span>
+
+                        </td>
+
+                        <!-- Autorisation d'export modifiable -->
+
+                        <td>
+
+                            <form th:action="@{/shared-reports/{idPartage}/export-permission(
+                                      idPartage=${partage.idPartage}
+                                  )}"
+                                  method="post"
+                                  class="inline-permission-form">
+
+                                <input type="hidden"
+                                       name="autorisationExport"
+                                       th:value="${!partage.autorisationExport}">
+
+                                <button type="submit"
+                                        class="permission-button"
+
+                                        th:classappend="${partage.autorisationExport
+                                            ? ' permission-button-allowed'
+                                            : ' permission-button-denied'}"
+
+                                        th:title="${partage.autorisationExport
+                                            ? 'Retirer l’autorisation d’export'
+                                            : 'Autoriser l’export'}"
+
+                                        th:text="${partage.autorisationExport
+                                            ? 'Autorisé'
+                                            : 'Non autorisé'}">
+
+                                    Non autorisé
+
+                                </button>
+
+                            </form>
+
+                        </td>
+
+                        <!-- Statut -->
+
+                        <td>
+
+                            <span class="status-badge"
+
+                                  th:classappend="${partage.actif
+                                      ? ' status-active'
+                                      : ' status-revoked'}"
+
+                                  th:text="${partage.actif
+                                      ? 'Actif'
+                                      : 'Retiré'}">
+
+                                Actif
+
+                            </span>
+
+                        </td>
+
+                        <!-- Actions -->
+
+                        <td class="actions-column">
+
+                            <div class="table-actions">
+
+                                <form th:if="${partage.actif}"
+                                      th:action="@{/shared-reports/{idPartage}/revoke(
+                                          idPartage=${partage.idPartage}
+                                      )}"
+                                      method="post"
+
+                                      onsubmit="return confirm(
+                                          'Confirmer le retrait de cet accès ?'
+                                      );">
+
+                                    <button type="submit"
+                                            class="button-danger-small">
+
+                                        Retirer
+
+                                    </button>
+
+                                </form>
+
+                                <form th:unless="${partage.actif}"
+                                      th:action="@{/shared-reports/{idPartage}/reactivate(
+                                          idPartage=${partage.idPartage}
+                                      )}"
+                                      method="post"
+
+                                      onsubmit="return confirm(
+                                          'Confirmer la réactivation de cet accès ?'
+                                      );">
+
+                                    <button type="submit"
+                                            class="button-success-small">
+
+                                        Réactiver
+
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script th:src="@{/js/shared-reports-sent.js}"
+        defer>
+</script>
+
+</body>
+</html>

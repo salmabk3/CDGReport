@@ -12,7 +12,13 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
+import com.example.cdgreport.entity.FiltreRapport;
+import com.example.cdgreport.repository.FiltreRapportRepository;
 
+import java.sql.PreparedStatement;
+import java.sql.Date;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
@@ -38,6 +44,7 @@ public class RapportExecutionService {
     private final ObjectMapper objectMapper;
     private final Environment environment;
     private final MenuService menuService;
+    private final FiltreRapportRepository filtreRapportRepository;
 
     public RapportExecutionService(
             RapportRepository rapportRepository,
@@ -45,7 +52,8 @@ public class RapportExecutionService {
             SourceDonneesRepository sourceDonneesRepository,
             MenuService menuService,
             ObjectMapper objectMapper,
-            Environment environment
+            Environment environment,
+            FiltreRapportRepository filtreRapportRepository
     ) {
         this.rapportRepository = rapportRepository;
         this.appUserRepository = appUserRepository;
@@ -54,6 +62,8 @@ public class RapportExecutionService {
         this.menuService = menuService;
         this.objectMapper = objectMapper;
         this.environment = environment;
+        this.filtreRapportRepository =
+                filtreRapportRepository;
     }
 
     /**
@@ -676,6 +686,405 @@ public class RapportExecutionService {
         return rapportRepository.saveAndFlush(
                 rapport
         );
+    }
+
+    private static class RequetePreparee {
+
+        private final String requeteSql;
+        private final List<String> nomsParametres;
+
+        public RequetePreparee(
+                String requeteSql,
+                List<String> nomsParametres
+        ) {
+            this.requeteSql = requeteSql;
+            this.nomsParametres = nomsParametres;
+        }
+
+        public String getRequeteSql() {
+            return requeteSql;
+        }
+
+        public List<String> getNomsParametres() {
+            return nomsParametres;
+        }
+    }
+    private RequetePreparee preparerRequeteFiltree(
+            String requeteSql
+    ) {
+
+        Pattern pattern =
+                Pattern.compile(
+                        ":([a-zA-Z][a-zA-Z0-9_]*)"
+                );
+
+        Matcher matcher =
+                pattern.matcher(
+                        requeteSql
+                );
+
+        List<String> nomsParametres =
+                new ArrayList<>();
+
+        StringBuffer requeteTransformee =
+                new StringBuffer();
+
+        while (matcher.find()) {
+
+            String nomParametre =
+                    matcher.group(1);
+
+            nomsParametres.add(
+                    nomParametre
+            );
+
+            matcher.appendReplacement(
+                    requeteTransformee,
+                    "?"
+            );
+        }
+
+        matcher.appendTail(
+                requeteTransformee
+        );
+
+        return new RequetePreparee(
+                requeteTransformee.toString(),
+                nomsParametres
+        );
+    }
+    private Object convertirValeurFiltre(
+            FiltreRapport filtre,
+            String valeur
+    ) {
+
+        if (
+                valeur == null
+                        || valeur.isBlank()
+        ) {
+            return null;
+        }
+
+        String valeurNettoyee =
+                valeur.trim();
+
+        return switch (
+                filtre.getTypeFiltre()
+                        .toUpperCase(Locale.ROOT)
+                ) {
+
+            case "NOMBRE" -> {
+
+                try {
+                    yield Double.valueOf(
+                            valeurNettoyee
+                    );
+
+                } catch (NumberFormatException exception) {
+
+                    throw new IllegalArgumentException(
+                            "La valeur du filtre « "
+                                    + filtre.getLibelleFiltre()
+                                    + " » doit être un nombre."
+                    );
+                }
+            }
+
+            case "DATE" -> {
+
+                try {
+                    yield Date.valueOf(
+                            valeurNettoyee
+                    );
+
+                } catch (IllegalArgumentException exception) {
+
+                    throw new IllegalArgumentException(
+                            "La valeur du filtre « "
+                                    + filtre.getLibelleFiltre()
+                                    + " » doit être une date valide."
+                    );
+                }
+            }
+
+            case "BOOLEEN" ->
+                    Boolean.valueOf(
+                            valeurNettoyee
+                    );
+
+            default ->
+                    valeurNettoyee;
+        };
+    }
+
+    @Transactional(readOnly = true)
+    public List<Map<String, Object>> executerRapportFiltre(
+            Long idRapport,
+            Map<String, String> valeursFiltres
+    ) {
+
+        Rapport rapport =
+                rapportRepository
+                        .findDetailByIdRapport(
+                                idRapport
+                        )
+                        .orElseThrow(() ->
+                                new IllegalArgumentException(
+                                        "Rapport introuvable."
+                                )
+                        );
+
+        if (
+                !"DISPONIBLE".equalsIgnoreCase(
+                        rapport.getStatut()
+                )
+        ) {
+            throw new IllegalStateException(
+                    "Ce rapport n'est pas disponible."
+            );
+        }
+
+        if (rapport.getSourceDonnees() == null) {
+            throw new IllegalStateException(
+                    "Aucune source de données n'est associée au rapport."
+            );
+        }
+
+        if (
+                rapport.getRequeteSql() == null
+                        || rapport.getRequeteSql().isBlank()
+        ) {
+            throw new IllegalStateException(
+                    "Aucune requête SQL n'est associée au rapport."
+            );
+        }
+
+        List<FiltreRapport> filtres =
+                filtreRapportRepository
+                        .findByRapportIdRapportAndActifTrueOrderByOrdreAffichageAsc(
+                                idRapport
+                        );
+
+        Map<String, FiltreRapport> filtresParNom =
+                new LinkedHashMap<>();
+
+        for (FiltreRapport filtre : filtres) {
+
+            filtresParNom.put(
+                    filtre.getNomParametre(),
+                    filtre
+            );
+
+            String valeur =
+                    valeursFiltres.get(
+                            filtre.getNomParametre()
+                    );
+
+            if (
+                    filtre.isObligatoire()
+                            && (
+                            valeur == null
+                                    || valeur.isBlank()
+                    )
+            ) {
+                throw new IllegalArgumentException(
+                        "Le filtre « "
+                                + filtre.getLibelleFiltre()
+                                + " » est obligatoire."
+                );
+            }
+        }
+
+        String requeteSql =
+                rapport.getRequeteSql()
+                        .trim();
+
+        verifierRequeteLectureSeule(
+                requeteSql
+        );
+
+        RequetePreparee requetePreparee =
+                preparerRequeteFiltree(
+                        requeteSql
+                );
+
+        /*
+         * Vérifie que chaque paramètre SQL
+         * correspond à un filtre configuré.
+         */
+        for (
+                String nomParametre
+                : requetePreparee.getNomsParametres()
+        ) {
+
+            if (!filtresParNom.containsKey(nomParametre)) {
+
+                throw new IllegalArgumentException(
+                        "Le paramètre SQL :"
+                                + nomParametre
+                                + " ne possède aucun filtre configuré."
+                );
+            }
+        }
+
+        SourceDonnees source =
+                rapport.getSourceDonnees();
+
+        String motDePasse =
+                obtenirMotDePasse(
+                        source
+                );
+
+        String urlJdbc =
+                construireUrlJdbc(
+                        source
+                );
+
+        return executerSelectAvecFiltres(
+                urlJdbc,
+                source.getUsernameTechnique(),
+                motDePasse,
+                requetePreparee,
+                filtresParNom,
+                valeursFiltres
+        );
+    }
+
+    private List<Map<String, Object>>
+    executerSelectAvecFiltres(
+            String urlJdbc,
+            String username,
+            String motDePasse,
+            RequetePreparee requetePreparee,
+            Map<String, FiltreRapport> filtresParNom,
+            Map<String, String> valeursFiltres
+    ) {
+
+        List<Map<String, Object>> lignes =
+                new ArrayList<>();
+
+        try (
+                Connection connexion =
+                        DriverManager.getConnection(
+                                urlJdbc,
+                                username,
+                                motDePasse
+                        );
+
+                PreparedStatement statement =
+                        connexion.prepareStatement(
+                                requetePreparee.getRequeteSql()
+                        )
+        ) {
+
+            connexion.setReadOnly(
+                    true
+            );
+
+            statement.setMaxRows(
+                    NOMBRE_MAXIMUM_LIGNES
+            );
+
+            statement.setQueryTimeout(
+                    DELAI_MAXIMUM_SECONDES
+            );
+
+            List<String> nomsParametres =
+                    requetePreparee.getNomsParametres();
+
+            for (
+                    int index = 0;
+                    index < nomsParametres.size();
+                    index++
+            ) {
+
+                String nomParametre =
+                        nomsParametres.get(index);
+
+                FiltreRapport filtre =
+                        filtresParNom.get(
+                                nomParametre
+                        );
+
+                String valeurSaisie =
+                        valeursFiltres.get(
+                                nomParametre
+                        );
+
+                if (
+                        valeurSaisie == null
+                                || valeurSaisie.isBlank()
+                ) {
+                    valeurSaisie =
+                            filtre.getValeurParDefaut();
+                }
+
+                Object valeurConvertie =
+                        convertirValeurFiltre(
+                                filtre,
+                                valeurSaisie
+                        );
+
+                statement.setObject(
+                        index + 1,
+                        valeurConvertie
+                );
+            }
+
+            try (
+                    ResultSet resultSet =
+                            statement.executeQuery()
+            ) {
+
+                ResultSetMetaData metadata =
+                        resultSet.getMetaData();
+
+                int nombreColonnes =
+                        metadata.getColumnCount();
+
+                while (resultSet.next()) {
+
+                    Map<String, Object> ligne =
+                            new LinkedHashMap<>();
+
+                    for (
+                            int index = 1;
+                            index <= nombreColonnes;
+                            index++
+                    ) {
+
+                        String nomColonne =
+                                metadata.getColumnLabel(
+                                        index
+                                );
+
+                        Object valeur =
+                                resultSet.getObject(
+                                        index
+                                );
+
+                        ligne.put(
+                                nomColonne,
+                                valeur
+                        );
+                    }
+
+                    lignes.add(
+                            ligne
+                    );
+                }
+            }
+
+            return lignes;
+
+        } catch (SQLException exception) {
+
+            throw new IllegalStateException(
+                    "Erreur pendant l'exécution du rapport filtré : "
+                            + exception.getMessage(),
+                    exception
+            );
+        }
     }
 
 }

@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="fr"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        Détail du rapport partagé - CDGReport
+    </title>
+
+    <link rel="stylesheet"
+          th:href="@{/css/dashboard.css}">
+
+    <link rel="stylesheet"
+          th:href="@{/css/shared-reports.css}">
+
+</head>
+
+<body>
+
+<!-- =========================
+     NAVBAR
+     ========================= -->
+
+<div th:replace="~{fragments/navbar :: navbar}">
+</div>
+
+<div class="application-layout">
+
+    <!-- =========================
+         SIDEBAR
+         ========================= -->
+
+    <div th:replace="~{fragments/sidebar :: sidebar}">
+    </div>
+
+    <main class="main-content">
+
+        <!-- =========================
+             EN-TÊTE
+             ========================= -->
+
+        <section class="shared-reports-header">
+
+            <div>
+
+                <p class="page-label">
+                    Rapport partagé
+                </p>
+
+                <h1 th:text="${rapport != null
+                    ? rapport.titre
+                    : 'Rapport'}">
+
+                    Titre du rapport
+
+                </h1>
+
+                <p th:if="${rapport != null
+                    and rapport.descriptionBesoin != null
+                    and !#strings.isEmpty(
+                        rapport.descriptionBesoin
+                    )}"
+                   th:text="${rapport.descriptionBesoin}">
+
+                    Description du rapport
+
+                </p>
+
+                <p th:unless="${rapport != null
+                    and rapport.descriptionBesoin != null
+                    and !#strings.isEmpty(
+                        rapport.descriptionBesoin
+                    )}">
+
+                    Aucune description disponible.
+
+                </p>
+
+            </div>
+
+            <a th:href="@{/shared-reports}"
+               class="button-secondary">
+
+                Retour aux rapports partagés
+
+            </a>
+
+        </section>
+
+        <!-- =========================
+             INFORMATIONS DU PARTAGE
+             ========================= -->
+
+        <section class="share-report-section">
+
+            <div class="section-heading">
+
+                <p class="section-label">
+                    Informations
+                </p>
+
+                <h2>
+                    Détails du partage
+                </h2>
+
+            </div>
+
+            <div class="shared-report-detail-grid">
+
+                <!-- Partageur -->
+
+                <div class="shared-report-detail-item">
+
+                    <span>
+                        Partagé par
+                    </span>
+
+                    <strong th:if="${partage != null
+                        and partage.partageur != null}"
+                            th:text="${partage.partageur.prenom
+                                + ' '
+                                + partage.partageur.nom}">
+
+                        Utilisateur
+
+                    </strong>
+
+                    <strong th:unless="${partage != null
+                        and partage.partageur != null}">
+
+                        -
+
+                    </strong>
+
+                </div>
+
+                <!-- Date du partage -->
+
+                <div class="shared-report-detail-item">
+
+                    <span>
+                        Date du partage
+                    </span>
+
+                    <strong th:text="${partage != null
+                        and partage.datePartage != null
+                        ? #temporals.format(
+                            partage.datePartage,
+                            'dd/MM/yyyy HH:mm'
+                        )
+                        : '-'}">
+
+                        -
+
+                    </strong>
+
+                </div>
+
+                <!-- Date d'expiration -->
+
+                <div class="shared-report-detail-item">
+
+                    <span>
+                        Date d’expiration
+                    </span>
+
+                    <strong th:text="${partage != null
+                        and partage.dateExpiration != null
+                        ? #temporals.format(
+                            partage.dateExpiration,
+                            'dd/MM/yyyy HH:mm'
+                        )
+                        : 'Aucune'}">
+
+                        Aucune
+
+                    </strong>
+
+                </div>
+
+                <!-- Autorisation d'export -->
+
+                <div class="shared-report-detail-item">
+
+                    <span>
+                        Autorisation d’export
+                    </span>
+
+                    <strong th:classappend="${autorisationExport
+                        ? ' permission-allowed'
+                        : ' permission-denied'}"
+                            th:text="${autorisationExport
+                        ? 'Autorisé'
+                        : 'Non autorisé'}">
+
+                        Non autorisé
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+            <!-- Message du partageur -->
+
+            <div class="shared-report-message"
+                 th:if="${partage != null
+                     and partage.messagePartage != null
+                     and !#strings.isEmpty(
+                         partage.messagePartage
+                     )}">
+
+                <span class="shared-report-message-label">
+                    Message du partageur
+                </span>
+
+                <p th:text="${partage.messagePartage}">
+                    Message associé au partage.
+                </p>
+
+            </div>
+
+        </section>
+
+        <!-- =========================
+             RÉSULTAT DU RAPPORT
+             ========================= -->
+
+        <section class="share-report-section">
+
+            <div class="shared-result-header">
+
+                <div class="shared-result-title">
+
+                    <p class="section-label">
+                        Données
+                    </p>
+
+                    <h2>
+                        Résultat du rapport
+                    </h2>
+
+                    <p>
+                        Consultez le dernier résultat publié
+                        pour ce rapport.
+                    </p>
+
+                </div>
+
+                <div class="shared-result-actions">
+
+                    <!-- Nombre de lignes -->
+
+                    <div class="shared-reports-counter"
+                         th:if="${valeursResultat != null
+                             and !#lists.isEmpty(
+                                 valeursResultat
+                             )}">
+
+                        <span th:text="${nombreLignes}">
+                            0
+                        </span>
+
+                        <span>
+                            ligne(s)
+                        </span>
+
+                    </div>
+
+                    <!-- Menu d'export compact -->
+
+                    <div class="shared-export-dropdown"
+                         th:if="${autorisationExport
+                             and rapport != null}">
+
+                        <button type="button"
+                                class="shared-export-button"
+                                id="sharedExportButton"
+                                aria-haspopup="true"
+                                aria-expanded="false">
+
+                            <span>
+                                Exporter
+                            </span>
+
+                            <span class="shared-export-arrow"
+                                  aria-hidden="true">
+                                ▾
+                            </span>
+
+                        </button>
+
+                        <div class="shared-export-menu"
+                             id="sharedExportMenu">
+
+                            <a th:href="@{/rapports/{id}/export/csv(
+                                    id=${rapport.idRapport}
+                                )}">
+
+                                Export CSV
+
+                            </a>
+
+                            <a th:href="@{/rapports/{id}/export/excel(
+                                    id=${rapport.idRapport}
+                                )}">
+
+                                Export Excel
+
+                            </a>
+
+                            <a th:href="@{/rapports/{id}/export/pdf(
+                                    id=${rapport.idRapport}
+                                )}">
+
+                                Export PDF
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Aucun résultat -->
+
+            <div class="shared-report-result-empty"
+                 th:if="${valeursResultat == null
+                     or #lists.isEmpty(
+                         valeursResultat
+                     )}">
+
+                Aucun résultat n’est disponible
+                pour ce rapport.
+
+            </div>
+
+            <!-- Tableau du résultat -->
+
+            <div class="shared-report-table-wrapper"
+                 th:if="${valeursResultat != null
+                     and !#lists.isEmpty(
+                         valeursResultat
+                     )}">
+
+                <div class="shared-report-result-table-container">
+
+                    <table class="shared-report-result-table">
+
+                        <thead>
+
+                        <tr>
+
+                            <th th:each="colonne : ${colonnesResultat}"
+                                th:text="${colonne}">
+
+                                Colonne
+
+                            </th>
+
+                        </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                        <tr th:each="ligneValeurs : ${valeursResultat}">
+
+                            <td th:each="valeur : ${ligneValeurs}"
+                                th:text="${valeur != null
+                                    ? valeur
+                                    : '-'}">
+
+                                Valeur
+
+                            </td>
+
+                        </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- =========================
+             EXPORT NON AUTORISÉ
+             ========================= -->
+
+        <div class="alert alert-error"
+             th:unless="${autorisationExport}">
+
+            Ce rapport est disponible uniquement en consultation.
+            Son export n’a pas été autorisé par le partageur.
+
+        </div>
+
+    </main>
+
+</div>
+
+<script>
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        function () {
+
+            const boutonExport =
+                document.getElementById(
+                    "sharedExportButton"
+                );
+
+            const menuExport =
+                document.getElementById(
+                    "sharedExportMenu"
+                );
+
+            if (!boutonExport || !menuExport) {
+                return;
+            }
+
+            boutonExport.addEventListener(
+                "click",
+                function (event) {
+
+                    event.stopPropagation();
+
+                    const menuOuvert =
+                        menuExport.classList.toggle(
+                            "show"
+                        );
+
+                    boutonExport.setAttribute(
+                        "aria-expanded",
+                        String(menuOuvert)
+                    );
+                }
+            );
+
+            menuExport.addEventListener(
+                "click",
+                function (event) {
+
+                    event.stopPropagation();
+                }
+            );
+
+            document.addEventListener(
+                "click",
+                function () {
+
+                    menuExport.classList.remove(
+                        "show"
+                    );
+
+                    boutonExport.setAttribute(
+                        "aria-expanded",
+                        "false"
+                    );
+                }
+            );
+
+            document.addEventListener(
+                "keydown",
+                function (event) {
+
+                    if (event.key === "Escape") {
+
+                        menuExport.classList.remove(
+                            "show"
+                        );
+
+                        boutonExport.setAttribute(
+                            "aria-expanded",
+                            "false"
+                        );
+                    }
+                }
+            );
+        }
+    );
+
+</script>
+
+</body>
+</html>
